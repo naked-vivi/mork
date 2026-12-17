@@ -5,7 +5,7 @@ Mork turns a written dialogue into one audio file with a different voice for eac
 ## Stack
 
 - **Language / Runtime**: TypeScript (strict, no `any`), React 19
-- **Framework**: Next.js 16.5 App Router on Cloudflare Workers via `@opennextjs/cloudflare` (Node.js runtime, never `edge`)
+- **Framework**: Next.js 16.5 App Router on Cloudflare Workers via `@opennextjs/cloudflare` (Node.js runtime, never `edge`). OpenNext is a deliberate choice over vinext; do not migrate unless asked.
 - **Key dependencies**: Gemini TTS over REST, Tailwind CSS 4, wrangler
 - **Package manager**: bun
 
@@ -62,7 +62,20 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`.
 
 ## Git
 
-- integration: off (the owner makes their own small commits; never commit or push unless asked)
+- integration: off (never commit or push unless asked)
+- commits: authored by `naked-vivi` (local git config), grouped into small meaningful Conventional Commits (never one big commit), each ending with a `Co-Authored-By: Claude` trailer
+- remote: `git@github.com:naked-vivi/mork.git` over SSH with naked-vivi's key (`core.sshCommand`); https pushes are refused
+
+## Agent skills
+
+- [wrangler](.claude/skills/wrangler/): `cloudflare/skills`, Wrangler commands, config, secrets and deploys
+- [workers-best-practices](.claude/skills/workers-best-practices/): `cloudflare/skills`, Workers runtime patterns and limits
+- [nextjs-on-cloudflare](.claude/skills/nextjs-on-cloudflare/): `cloudflare/skills`, Next.js on Workers (it prefers vinext; this project stays on OpenNext)
+- [gemini-api-dev](.claude/skills/gemini-api-dev/): `google-gemini/gemini-skills`, Gemini API usage including speech generation (TTS)
+- [vercel-react-best-practices](.claude/skills/vercel-react-best-practices/): `vercel-labs/agent-skills`, React and Next.js performance patterns
+- [accessibility](.claude/skills/accessibility/): `addyosmani/web-quality-skills`, WCAG 2.2 audits and fixes
+
+MCP servers: next-devtools-mcp (recommended)
 
 ## Context files
 
