@@ -14,6 +14,9 @@
       "service": "mork"
     }
   ],
+  "placement": {
+    "region": "gcp:asia-southeast1"
+  },
   "observability": {
     "enabled": true
   }
