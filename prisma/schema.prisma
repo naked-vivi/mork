@@ -1,0 +1,166 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "../generated/prisma"
+  runtime       = "cloudflare"
+  compilerBuild = "small"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String          @id
+  name           String
+  email          String
+  emailVerified  Boolean         @default(false)
+  image          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  lessons        Lesson[]
+  generationJobs GenerationJob[]
+  voices         Voice[]
+  voicePairs     VoicePair[]
+  settings       UserSettings?
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+enum GenerationJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Lesson {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  language        String
+  level           String?
+  summary         String?
+  slug            String          @unique
+  isPublic        Boolean         @default(false)
+  speakers        Json
+  lines           Json
+  vocabulary      Json            @default("[]")
+  audioKey        String?
+  durationSeconds Int?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  generationJobs  GenerationJob[]
+
+  @@index([userId, updatedAt])
+  @@map("lesson")
+}
+
+model GenerationJob {
+  id         String              @id @default(cuid())
+  lessonId   String
+  lesson     Lesson              @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     GenerationJobStatus @default(PENDING)
+  model      String
+  audioKey   String?
+  error      String?
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime            @default(now())
+
+  @@index([userId, createdAt])
+  @@index([lessonId])
+  @@map("generation_job")
+}
+
+model Voice {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label         String
+  sampleKey     String
+  geminiVoiceId String?
+  consentAt     DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+  @@map("voice")
+}
+
+model VoicePair {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  speakerAVoice String
+  speakerAStyle String   @default("")
+  speakerBVoice String
+  speakerBStyle String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+  @@map("voice_pair")
+}
+
+model UserSettings {
+  userId           String   @id
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultLanguage  String   @default("th")
+  showRomanization Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+
+  @@map("user_settings")
+}
