@@ -1,0 +1,132 @@
+"use client";
+
+import { ClipboardPaste, Loader2, MessageSquarePlus, Save } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useReducer, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { EmptyState } from "@/app/_components/shared/empty-state";
+import { FormAlert } from "@/app/_components/shared/form-alert";
+import { LanguageSelect } from "@/app/_components/shared/language-select";
+import { AudioSettingsPanel } from "@/app/_components/studio/audio-settings-panel";
+import { PasteDialoguePanel } from "@/app/_components/studio/paste-dialogue-panel";
+import { ScriptLineRow } from "@/app/_components/studio/script-line-row";
+import { SpeakerCard } from "@/app/_components/studio/speaker-card";
+import { Button } from "@/app/_components/ui/button";
+import { Field, FieldLabel } from "@/app/_components/ui/field";
+import { Input } from "@/app/_components/ui/input";
+import { SCRIPT_LIMITS } from "@/app/_constants/generation";
+import { pluralize } from "@/app/_lib/format";
+import { lessonScriptSchema } from "@/app/_lib/schemas/lesson";
+import { createEditorState, nextSpeaker, scriptEditorReducer, toLessonInput } from "@/app/_lib/script-editor";
+import { saveLessonAction } from "@/app/_server/actions/lesson-actions";
+
+type ScriptEditorProps = {
+  initialScript?: Partial<LessonScript>;
+  lessonId?: string;
+};
+
+export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
+  const router = useRouter();
+  const [state, dispatch] = useReducer(scriptEditorReducer, initialScript, createEditorState);
+  const [isPasting, setIsPasting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSaving, startSaving] = useTransition();
+  const speakerName = (key: SpeakerKey) => state.speakers.find((speaker) => speaker.key === key)?.name || `Speaker ${key}`;
+  const addLine = (speaker: SpeakerKey) => dispatch({ type: "addLine", id: crypto.randomUUID(), speaker });
+
+  const save = () => {
+    const input = toLessonInput(state);
+    const checked = lessonScriptSchema.safeParse(input);
+    if (!checked.success) {
+      setFormError(checked.error.issues[0]?.message ?? "Check the script before saving.");
+      return;
+    }
+    setFormError(null);
+    startSaving(async () => {
+      const result = await saveLessonAction(input, lessonId);
+      if (!result.ok) {
+        setFormError(result.error.message);
+        return;
+      }
+      toast.success("Draft saved.");
+      if (!lessonId) router.replace(`/studio/${result.data.id}`);
+    });
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_19rem]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+          <Field>
+            <FieldLabel htmlFor="lesson-title">Lesson title</FieldLabel>
+            <Input
+              id="lesson-title"
+              value={state.title}
+              maxLength={SCRIPT_LIMITS.maxTitleLength}
+              placeholder="At the coffee shop"
+              className="h-10 font-script"
+              onChange={(event) => dispatch({ type: "setTitle", title: event.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="lesson-language">Language</FieldLabel>
+            <LanguageSelect id="lesson-language" value={state.language} onValueChange={(language) => dispatch({ type: "setLanguage", language })} />
+          </Field>
+        </div>
+        <section aria-labelledby="script-title" className="overflow-hidden rounded-2xl border bg-surface">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+            <h2 id="script-title" className="text-sm font-medium">
+              Script <span className="font-mono text-xs text-muted-foreground">{pluralize(state.lines.length, "line")}</span>
+            </h2>
+            <Button type="button" variant="ghost" size="sm" aria-expanded={isPasting} onClick={() => setIsPasting((open) => !open)}>
+              <ClipboardPaste data-icon="inline-start" />
+              Paste dialogue
+            </Button>
+          </header>
+          {isPasting ? <PasteDialoguePanel dispatch={dispatch} onDone={() => setIsPasting(false)} /> : null}
+          {state.lines.length > 0 ? (
+            <ol className="divide-y">
+              {state.lines.map((line, index) => (
+                <ScriptLineRow
+                  key={line.id}
+                  line={line}
+                  index={index}
+                  total={state.lines.length}
+                  language={state.language}
+                  speakerName={speakerName(line.speaker)}
+                  dispatch={dispatch}
+                />
+              ))}
+            </ol>
+          ) : (
+            <div className="p-4 sm:p-5">
+              <EmptyState
+                icon={MessageSquarePlus}
+                title="No lines yet"
+                description="Add a line for each turn in the conversation, or paste a whole dialogue written as Name: text."
+              />
+            </div>
+          )}
+          <footer className="flex flex-wrap gap-2 border-t px-4 py-3 sm:px-5">
+            {(["A", "B"] as const).map((key) => (
+              <Button key={key} type="button" variant={nextSpeaker(state.lines) === key ? "secondary" : "ghost"} size="sm" onClick={() => addLine(key)}>
+                Add line for {speakerName(key)}
+              </Button>
+            ))}
+          </footer>
+        </section>
+      </div>
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
+        {state.speakers.map((speaker) => (
+          <SpeakerCard key={speaker.key} speaker={speaker} dispatch={dispatch} />
+        ))}
+        <AudioSettingsPanel model={state.model} pauseMs={state.pauseMs} language={state.language} dispatch={dispatch} />
+        <FormAlert message={formError} />
+        <Button type="button" variant="brand" size="lg" className="h-10" onClick={save} disabled={isSaving}>
+          {isSaving ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Save data-icon="inline-start" />}
+          {isSaving ? "Saving" : "Save draft"}
+        </Button>
+      </aside>
+    </div>
+  );
+}
