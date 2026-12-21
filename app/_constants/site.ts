@@ -1,0 +1,11 @@
+export const SITE = {
+  name: "mork",
+  title: "mork: two voices, one lesson",
+  description:
+    "Mork turns a written dialogue into one audio file with a distinct voice for each speaker, so language teachers can stop recording every line themselves.",
+  url: "https://mork.vivianaein.dev",
+  repoUrl: "https://github.com/naked-vivi/mork",
+  demoPath: "/s/demo",
+  studioPath: "/studio/new",
+  caseStudyHash: "#case-study",
+} as const;
