@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { LessonAudioPanel } from "@/app/_components/lesson/lesson-audio-panel";
+import { LessonScriptView } from "@/app/_components/lesson/lesson-script-view";
+import { VocabularyList } from "@/app/_components/lesson/vocabulary-list";
+import { SpeakerDot } from "@/app/_components/shared/speaker-dot";
+import { DEMO_LESSON, DEMO_LESSON_SLUG } from "@/app/_constants/demo-lesson";
+import { languageLabel } from "@/app/_lib/labels";
+import { getPublicLesson } from "@/app/_server/lessons";
+
+const loadLesson = async (slug: string): Promise<PublicLesson | null> =>
+  slug === DEMO_LESSON_SLUG ? DEMO_LESSON : getPublicLesson(slug);
+
+export async function generateMetadata({ params }: PageProps<"/s/[slug]">): Promise<Metadata> {
+  const lesson = await loadLesson((await params).slug);
+  return lesson ? { title: lesson.title, description: lesson.summary } : { title: "Lesson not found" };
+}
+
+export default async function PublicLessonPage({ params }: PageProps<"/s/[slug]">) {
+  const lesson = await loadLesson((await params).slug);
+  if (!lesson) notFound();
+  return (
+    <>
+      <header className="flex flex-col gap-4">
+        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          {languageLabel(lesson.language)}
+          {lesson.level ? ` · ${lesson.level}` : ""}
+        </p>
+        <h1 className="font-script text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">{lesson.title}</h1>
+        {lesson.summary ? <p className="max-w-2xl leading-relaxed text-muted-foreground">{lesson.summary}</p> : null}
+        <ul className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          {lesson.speakers.map((speaker) => (
+            <li key={speaker.key} className="flex items-center gap-2">
+              <SpeakerDot speaker={speaker.key} />
+              <span className="text-foreground">{speaker.name}</span>
+              <span>voiced by {speaker.voice}</span>
+            </li>
+          ))}
+        </ul>
+      </header>
+      <LessonAudioPanel lesson={lesson} />
+      <LessonScriptView lesson={lesson} />
+      <VocabularyList vocabulary={lesson.vocabulary} language={lesson.language} />
+    </>
+  );
+}
