@@ -1,4 +1,4 @@
-type SpeakerKey = "A" | "B";
+type SpeakerKey = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
 
 type GenerationJobStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
 
@@ -27,7 +27,7 @@ type ScriptLine = {
 type LessonScript = {
   readonly title: string;
   readonly language: string;
-  readonly speakers: readonly [SpeakerProfile, SpeakerProfile];
+  readonly speakers: readonly SpeakerProfile[];
   readonly lines: readonly ScriptLine[];
 };
 
@@ -61,4 +61,15 @@ type DailyQuota = {
   readonly limit: number;
   readonly remaining: number;
   readonly resetsAt: Date;
+};
+
+type VoiceSetVoice = {
+  readonly voice: string;
+  readonly style: string;
+};
+
+type VoiceSetItem = {
+  readonly id: string;
+  readonly name: string;
+  readonly voices: readonly VoiceSetVoice[];
 };

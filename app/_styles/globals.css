@@ -13,6 +13,12 @@
   --color-menu-card: var(--menu-card);
   --color-speaker-a: var(--speaker-a);
   --color-speaker-b: var(--speaker-b);
+  --color-speaker-c: var(--speaker-c);
+  --color-speaker-d: var(--speaker-d);
+  --color-speaker-e: var(--speaker-e);
+  --color-speaker-f: var(--speaker-f);
+  --color-speaker-g: var(--speaker-g);
+  --color-speaker-h: var(--speaker-h);
   --font-sans: var(--font-geist-sans), var(--font-noto-thai), var(--font-noto-myanmar), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
@@ -81,6 +87,12 @@
   --menu-card: #1a1a1a;
   --speaker-a: #4f46e5;
   --speaker-b: #0f766e;
+  --speaker-c: #c2410c;
+  --speaker-d: #be185d;
+  --speaker-e: #0369a1;
+  --speaker-f: #a16207;
+  --speaker-g: #15803d;
+  --speaker-h: #7e22ce;
   --chart-1: #ffd900;
   --chart-2: #0a0a0a;
   --chart-3: #737373;
@@ -121,6 +133,12 @@
   --menu-card: #f0f0f0;
   --speaker-a: #818cf8;
   --speaker-b: #2dd4bf;
+  --speaker-c: #fb923c;
+  --speaker-d: #f472b6;
+  --speaker-e: #38bdf8;
+  --speaker-f: #facc15;
+  --speaker-g: #4ade80;
+  --speaker-h: #c084fc;
   --chart-1: #ffd900;
   --chart-2: #fafafa;
   --chart-3: #a3a3a3;

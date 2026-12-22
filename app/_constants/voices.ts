@@ -31,7 +31,22 @@ export const GEMINI_VOICES: readonly GeminiVoice[] = [
   { name: "Sulafat", style: "Warm" },
 ];
 
-export const DEFAULT_SPEAKERS: readonly [SpeakerProfile, SpeakerProfile] = [
+export const SPEAKER_KEYS = ["A", "B", "C", "D", "E", "F", "G", "H"] as const satisfies readonly SpeakerKey[];
+
+export const SPEAKER_COLOR_CLASS: Readonly<Record<SpeakerKey, string>> = {
+  A: "bg-speaker-a",
+  B: "bg-speaker-b",
+  C: "bg-speaker-c",
+  D: "bg-speaker-d",
+  E: "bg-speaker-e",
+  F: "bg-speaker-f",
+  G: "bg-speaker-g",
+  H: "bg-speaker-h",
+};
+
+export const defaultSpeakerName = (key: SpeakerKey): string => `Speaker ${key}`;
+
+export const DEFAULT_SPEAKERS: readonly SpeakerProfile[] = [
   { key: "A", name: "Speaker A", voice: "Kore", style: "" },
   { key: "B", name: "Speaker B", voice: "Puck", style: "" },
 ];

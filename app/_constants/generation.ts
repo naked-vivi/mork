@@ -16,7 +16,8 @@ export const PAUSE_MS = {
 } as const;
 
 export const SCRIPT_LIMITS = {
-  speakers: 2,
+  minSpeakers: 1,
+  maxSpeakers: 8,
   maxLines: 60,
   maxLineLength: 500,
   maxTitleLength: 120,

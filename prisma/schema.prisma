@@ -22,7 +22,7 @@ model User {
   lessons        Lesson[]
   generationJobs GenerationJob[]
   voices         Voice[]
-  voicePairs     VoicePair[]
+  voiceSets      VoiceSet[]
   settings       UserSettings?
 
   @@unique([email])
@@ -140,19 +140,16 @@ model Voice {
   @@map("voice")
 }
 
-model VoicePair {
-  id            String   @id @default(cuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name          String
-  speakerAVoice String
-  speakerAStyle String   @default("")
-  speakerBVoice String
-  speakerBStyle String   @default("")
-  createdAt     DateTime @default(now())
+model VoiceSet {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  voices    Json
+  createdAt DateTime @default(now())
 
   @@index([userId])
-  @@map("voice_pair")
+  @@map("voice_set")
 }
 
 model UserSettings {

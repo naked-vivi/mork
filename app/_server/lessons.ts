@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { lessonKeyPrefix } from "@/app/_lib/storage-keys";
-import { lessonScriptSchema, scriptLineSchema, speakerProfileSchema } from "@/app/_lib/schemas/lesson";
+import { lessonScriptSchema, scriptLineSchema, speakersSchema } from "@/app/_lib/schemas/lesson";
 import { createLessonSlug } from "@/app/_lib/slug";
 import { getDb } from "@/app/_server/db";
 import { audioUrlFor, deleteObjects, listKeysWithPrefix } from "@/app/_server/storage";
@@ -11,7 +11,7 @@ const SLUG_SUFFIX_LENGTH = 6;
 const vocabularySchema = z.array(z.object({ term: z.string(), romanization: z.string(), meaning: z.string() }));
 
 const storedScriptSchema = z.object({
-  speakers: z.tuple([speakerProfileSchema, speakerProfileSchema]),
+  speakers: speakersSchema,
   lines: z.array(scriptLineSchema),
   vocabulary: vocabularySchema,
 });

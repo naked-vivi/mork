@@ -6,6 +6,7 @@ import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import { Textarea } from "@/app/_components/ui/textarea";
 import { SCRIPT_LIMITS } from "@/app/_constants/generation";
+import { speakerAfter } from "@/app/_lib/script-editor";
 
 type ScriptLineRowProps = {
   line: ScriptLine;
@@ -13,10 +14,11 @@ type ScriptLineRowProps = {
   total: number;
   language: string;
   speakerName: string;
+  speakers: readonly SpeakerProfile[];
   dispatch: React.Dispatch<ScriptEditorAction>;
 };
 
-export function ScriptLineRow({ line, index, total, language, speakerName, dispatch }: ScriptLineRowProps) {
+export function ScriptLineRow({ line, index, total, language, speakerName, speakers, dispatch }: ScriptLineRowProps) {
   const update = (patch: Partial<Omit<ScriptLine, "id">>) => dispatch({ type: "updateLine", id: line.id, patch });
   const position = `Line ${index + 1}`;
   return (
@@ -27,8 +29,9 @@ export function ScriptLineRow({ line, index, total, language, speakerName, dispa
         variant="outline"
         size="sm"
         className="justify-start gap-2 self-start"
-        aria-label={`${position}: spoken by ${speakerName}. Switch speaker`}
-        onClick={() => update({ speaker: line.speaker === "A" ? "B" : "A" })}
+        aria-label={`${position}: spoken by ${speakerName}. Switch to the next speaker`}
+        disabled={speakers.length < 2}
+        onClick={() => update({ speaker: speakerAfter(speakers, line.speaker) })}
       >
         <SpeakerDot speaker={line.speaker} />
         <span className="truncate">{speakerName}</span>

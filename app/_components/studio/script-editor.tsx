@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardPaste, Loader2, MessageSquarePlus, Save } from "lucide-react";
+import { ClipboardPaste, Loader2, MessageSquarePlus, Save, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useReducer, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -15,9 +15,10 @@ import { Button } from "@/app/_components/ui/button";
 import { Field, FieldLabel } from "@/app/_components/ui/field";
 import { Input } from "@/app/_components/ui/input";
 import { SCRIPT_LIMITS } from "@/app/_constants/generation";
+import { defaultSpeakerName } from "@/app/_constants/voices";
 import { pluralize } from "@/app/_lib/format";
 import { lessonScriptSchema } from "@/app/_lib/schemas/lesson";
-import { createEditorState, nextSpeaker, scriptEditorReducer, toLessonInput } from "@/app/_lib/script-editor";
+import { canAddSpeaker, canRemoveSpeaker, createEditorState, nextSpeaker, scriptEditorReducer, toLessonInput } from "@/app/_lib/script-editor";
 import { saveLessonAction } from "@/app/_server/actions/lesson-actions";
 
 type ScriptEditorProps = {
@@ -31,7 +32,8 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
   const [isPasting, setIsPasting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
-  const speakerName = (key: SpeakerKey) => state.speakers.find((speaker) => speaker.key === key)?.name || `Speaker ${key}`;
+  const speakerName = (key: SpeakerKey) => state.speakers.find((speaker) => speaker.key === key)?.name || defaultSpeakerName(key);
+  const upNext = nextSpeaker(state);
   const addLine = (speaker: SpeakerKey) => dispatch({ type: "addLine", id: crypto.randomUUID(), speaker });
 
   const save = () => {
@@ -94,6 +96,7 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
                   total={state.lines.length}
                   language={state.language}
                   speakerName={speakerName(line.speaker)}
+                  speakers={state.speakers}
                   dispatch={dispatch}
                 />
               ))}
@@ -103,14 +106,14 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
               <EmptyState
                 icon={MessageSquarePlus}
                 title="No lines yet"
-                description="Add a line for each turn in the conversation, or paste a whole dialogue written as Name: text."
+                description="Add a line for each turn in the conversation, or paste a whole dialogue written as Name: text, with as many speakers as it needs."
               />
             </div>
           )}
           <footer className="flex flex-wrap gap-2 border-t px-4 py-3 sm:px-5">
-            {(["A", "B"] as const).map((key) => (
-              <Button key={key} type="button" variant={nextSpeaker(state.lines) === key ? "secondary" : "ghost"} size="sm" onClick={() => addLine(key)}>
-                Add line for {speakerName(key)}
+            {state.speakers.map((speaker) => (
+              <Button key={speaker.key} type="button" variant={upNext === speaker.key ? "secondary" : "ghost"} size="sm" onClick={() => addLine(speaker.key)}>
+                Add line for {speakerName(speaker.key)}
               </Button>
             ))}
           </footer>
@@ -118,8 +121,12 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
       </div>
       <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
         {state.speakers.map((speaker) => (
-          <SpeakerCard key={speaker.key} speaker={speaker} dispatch={dispatch} />
+          <SpeakerCard key={speaker.key} speaker={speaker} removable={canRemoveSpeaker(state, speaker.key)} dispatch={dispatch} />
         ))}
+        <Button type="button" variant="outline" disabled={!canAddSpeaker(state.speakers)} onClick={() => dispatch({ type: "addSpeaker" })}>
+          <UserPlus data-icon="inline-start" />
+          {canAddSpeaker(state.speakers) ? "Add speaker" : `Up to ${SCRIPT_LIMITS.maxSpeakers} speakers`}
+        </Button>
         <AudioSettingsPanel model={state.model} pauseMs={state.pauseMs} language={state.language} dispatch={dispatch} />
         <FormAlert message={formError} />
         <Button type="button" variant="brand" size="lg" className="h-10" onClick={save} disabled={isSaving}>

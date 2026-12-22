@@ -1,4 +1,5 @@
 import { SCRIPT_LIMITS } from "@/app/_constants/generation";
+import { SPEAKER_KEYS } from "@/app/_constants/voices";
 
 type ParsedTurn = { readonly name: string; readonly text: string };
 
@@ -6,7 +7,6 @@ type ParseState = { readonly turns: readonly ParsedTurn[]; readonly error: strin
 
 const TURN_PATTERN = /^\s*([^:：]{1,30}?)\s*[:：]\s*(.+?)\s*$/;
 const STYLE_SUFFIX_PATTERN = /\s*\([^)]*\)\s*$/;
-const SPEAKER_KEYS: readonly SpeakerKey[] = ["A", "B"];
 
 const appendLine = (state: ParseState, line: string, lineNumber: number): ParseState => {
   if (state.error) return state;
@@ -26,8 +26,11 @@ export const parseDialogue = (input: string): Result<{ names: readonly string[];
   if (parsed.error) return { ok: false, error: { code: "BAD_INPUT", message: parsed.error } };
   if (parsed.turns.length === 0) return { ok: false, error: { code: "BAD_INPUT", message: "Paste at least one line in the form Name: text." } };
   const names = [...new Set(parsed.turns.map((turn) => turn.name))];
-  if (names.length > SCRIPT_LIMITS.speakers)
-    return { ok: false, error: { code: "BAD_INPUT", message: `Mork handles two speakers per dialogue. Found ${names.length}: ${names.join(", ")}.` } };
+  if (names.length > SCRIPT_LIMITS.maxSpeakers)
+    return {
+      ok: false,
+      error: { code: "BAD_INPUT", message: `Mork handles up to ${SCRIPT_LIMITS.maxSpeakers} speakers per dialogue. Found ${names.length}: ${names.join(", ")}.` },
+    };
   if (parsed.turns.length > SCRIPT_LIMITS.maxLines)
     return { ok: false, error: { code: "BAD_INPUT", message: `Keep a dialogue under ${SCRIPT_LIMITS.maxLines} lines.` } };
   return { ok: true, data: { names, turns: parsed.turns } };

@@ -1,6 +1,6 @@
 import "server-only";
 import { DEFAULT_LANGUAGE } from "@/app/_constants/languages";
-import { userSettingsSchema } from "@/app/_lib/schemas/lesson";
+import { userSettingsSchema, voiceSetVoicesSchema } from "@/app/_lib/schemas/lesson";
 import { getDb } from "@/app/_server/db";
 
 const DEFAULT_SETTINGS: UserSettingsInput = { defaultLanguage: DEFAULT_LANGUAGE, showRomanization: true };
@@ -17,5 +17,10 @@ export const saveUserSettings = async (userId: string, input: UserSettingsInput)
   return { ok: true, data: parsed.data };
 };
 
-export const listVoicePairs = async (userId: string) =>
-  getDb().voicePair.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+export const listVoiceSets = async (userId: string): Promise<readonly VoiceSetItem[]> => {
+  const sets = await getDb().voiceSet.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+  return sets.flatMap((set) => {
+    const voices = voiceSetVoicesSchema.safeParse(set.voices);
+    return voices.success ? [{ id: set.id, name: set.name, voices: voices.data }] : [];
+  });
+};

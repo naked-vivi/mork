@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/app/_components/dashboard/page-header";
 import { ScriptEditor } from "@/app/_components/studio/script-editor";
 import { pluralize } from "@/app/_lib/format";
+import { joinNames } from "@/app/_lib/labels";
 import { getOwnedLesson } from "@/app/_server/lessons";
 import { requireSession } from "@/app/_server/session";
 
@@ -15,7 +16,7 @@ export default async function LessonStudioPage({ params }: PageProps<"/studio/[i
   const { title, language, speakers, lines } = lesson.data;
   return (
     <>
-      <PageHeader title={title} description={`${pluralize(lines.length, "line")} between ${speakers[0].name} and ${speakers[1].name}.`} />
+      <PageHeader title={title} description={`${pluralize(lines.length, "line")} ${speakers.length > 1 ? "between" : "by"} ${joinNames(speakers.map((speaker) => speaker.name))}.`} />
       <ScriptEditor lessonId={lesson.data.id} initialScript={{ title, language, speakers, lines }} />
     </>
   );
