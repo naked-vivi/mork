@@ -1,6 +1,6 @@
 # Mork
 
-Mork turns a written two speaker dialogue into one lesson audio file, with a distinct Gemini voice per speaker, plus a public page students can replay. It works in any language Gemini TTS supports; the first user teaches Thai in Myanmar. It doubles as a full stack case study. Planned home: `mork.vivianaein.dev`. This file is the only AI context file in the repo: no CLAUDE.md, no nested AGENTS.md.
+Mork turns a written dialogue (1 to 8 speakers, `SCRIPT_LIMITS.maxSpeakers`) into one lesson audio file, with a distinct Gemini voice per speaker, plus a public page students can replay. It works in any language Gemini TTS supports; the first user teaches Thai in Myanmar. It doubles as a full stack case study. Planned home: `mork.vivianaein.dev`. This file is the only AI context file in the repo: no CLAUDE.md, no nested AGENTS.md.
 
 ## Stack
 
@@ -24,7 +24,7 @@ bun run lint
 bun run typecheck          # next typegen, then tsc
 bun run db:generate        # prisma generate into generated/prisma
 bun run db:migrate         # prisma migrate dev (needs DIRECT_URL)
-bun run diagram            # rebuild docs/mork-architecture.excalidraw
+bun run diagram            # rebuild docs/mork-architecture.excalidraw and .svg
 bun run preview            # build and run in the local Workers runtime
 bun run deploy             # build and deploy to Cloudflare
 bun run cf-typegen         # after any wrangler.jsonc change
@@ -37,9 +37,10 @@ Test: none yet.
 - Gemini is blocked in Myanmar, so the browser never calls Gemini or Claude. `wrangler.jsonc` pins `placement.region` to `gcp:asia-southeast1`; keep it and confirm a request from Myanmar works after deploys.
 - Workers Free allows 10 ms CPU per request. Password hashing (scrypt) and audio stitching exceed that, so production needs Workers Paid.
 - Workers forbid I/O reuse across requests: the Prisma client and Better Auth instance are created per request (`getDb()`, `getAuth()` behind React `cache`), never at module scope.
-- One Gemini request holds at most 2 prebuilt voices; Thai and Burmese need `gemini-3.8-flash-tts`.
+- One Gemini request holds at most 2 prebuilt voices, so generation must split a lesson (per line or per pair of speakers) to support up to 8 speakers; Thai and Burmese need `gemini-3.8-flash-tts`.
 - `next.config.ts` keeps build only packages (Prisma CLI and dev server, pglite, wrangler, workerd) out of file tracing. Without it OpenNext bundles every traced `.wasm` and the Worker grows from about 15 MiB to 58 MiB (limit 64 MiB). Add any new build only package there and check `wrangler deploy --dry-run` after dependency changes.
 - OpenNext marks Node.js `proxy.ts` as experimental. Keep it a cookie presence check only.
+- `wrangler.jsonc` keeps `keep_names: false`: with it on, esbuild wraps functions in `__name`, and next-themes' inline theme script then throws `__name is not defined` in every browser. The live domain `mork.vivianaein.dev` is a `custom_domain` route there.
 
 ## Design system
 
@@ -52,6 +53,7 @@ Test: none yet.
 - Testimonials come only from the `Testimonial` table (`listPublishedTestimonials`, rows with `publishedAt` set, `lang` per quote, optional `rating` 1 to 5 that shows stars only when present). They render as a snap carousel of `bg-muted` cards (stars above the quote, no quote marks, an initials avatar tile with the name and role on two lines) with arrows and dots below; `useSnapCarousel` drives both this and the case study carousel. Only in `next dev` with no published row, `TESTIMONIAL_PREVIEW` sample cards show, with no note or banner; production never renders them. Never seed or hardcode quotes; add real ones through Prisma Studio or the Neon console until the planned feedback request feature writes them. The query calls `connection()`, so `/` renders per request; it sits in `Suspense` and falls back to the invitation card on error.
 - Landing building blocks in `app/_components/marketing`: `SmoothScroll` (Lenis wrapper, `data-scroll-wrapper`, anchor offset -100), `Reveal` (fade up in view), `PillLink` (rounded-md to rounded-[50px] on hover; classes from `pillClassName` in `app/_lib/pill.ts`, shared with `PillButton` in `app/_components/shared`). No button or logo anywhere has a shadow, a hover glow, a chevron circle or a hover scale, `DitherTrail` (own WebGL2 mouse trail with Bayer dither, desktop only), `RotatingCards`, `CountUp`, `CardArt` and `FeatureArt` (own greyscale artwork).
 - App pages (auth, dashboard, lesson pages) use the same tokens; primary actions use `Button variant="brand"`, panels use `bg-surface` with hairline borders.
+- Separators between pieces of text are never a typed `·` or `•`: use `DotSeparator` (a small round `bg-current` dot, `max(5px, 0.22em)`), `DotSeparated` for a row of short facts, and `DotText` for stored text such as lesson titles that may contain a dot. Only plain-text places (the tab title template, emails, the README) keep the character.
 - Copy: no em dashes, no lorem ipsum, no invented metrics, quotes or testimonials (stats and the carousel use real Mork facts; no pricing section, Mork is non-commercial), no emojis. Dialogue text uses `font-script` and a `lang` attribute.
 
 ## Auth
@@ -70,7 +72,7 @@ Test: none yet.
 ## Dashboard and lesson pages
 
 - Shell: shadcn `Sidebar` (`collapsible="icon"`, items from `APP_NAV`), `AppTopbar` with generations left today, `PageHeader` on every page, `EmptyState` for empty lists.
-- Studio state changes only through `scriptEditorReducer`; IDs come from `crypto.randomUUID()` in event handlers. The paste parser (`parse-dialogue.ts`) accepts `Name: text`, two speakers max.
+- Studio state changes only through `scriptEditorReducer`; IDs come from `crypto.randomUUID()` in event handlers. A lesson has 1 to 8 speakers keyed `A` to `H` (`SPEAKER_KEYS`), each with a color token (`--speaker-a` to `--speaker-h`, `SPEAKER_COLOR_CLASS`). The paste parser (`parse-dialogue.ts`) accepts `Name: text` and makes one speaker per name, up to the limit; a speaker can only be removed once no line uses it. Never write copy that implies a dialogue has exactly two speakers (no "two voices"); the tagline is "One teacher, a full cast". Saved voice sets (`VoiceSet`, a JSON list of voices) replace the old two-voice pairs.
 - Saves go through server actions in `app/_server/actions`, which return `Result`; show a toast on success and `FormAlert` on errors. Unbuilt features stay visible but disabled with one honest line.
 - `/s/[slug]` is the public student page; `demo` is served from `DEMO_LESSON` without a database.
 
@@ -85,8 +87,14 @@ Test: none yet.
 
 ## Architecture diagram
 
-- `app/_constants/architecture.ts` is the single model. `bun run diagram` writes `docs/mork-architecture.excalidraw`; never edit that file by hand. It feeds the README diagram only; the landing page no longer renders it.
+- `app/_constants/architecture.ts` is the single model. `bun run diagram` writes `docs/mork-architecture.excalidraw`; never edit that file by hand. The landing page no longer renders it. `scripts/build-architecture-svg.ts` (roughjs, a dev dependency, with each element's seed and the Excalifont file) then renders that file to `docs/mork-architecture.svg`, the README's diagram; arrow labels paint last over a background box. The README also keeps a Mermaid version in a `<details>` block; update it when the model changes. Never export the diagram by loading Excalidraw from a CDN.
 - Required arrow labels: `Auth Session`, `SQL Queries`, `Structured Script JSON`, `24kHz PCM Audio`, `S3 Upload`, `Zero-Egress Playback`.
+
+## SEO, share image and README
+
+- `app/opengraph-image.tsx` draws the 1200x630 link preview, a hand drawn whiteboard sketch, from `OG_IMAGE` (`app/_constants/og-image.ts`: every shape, label, seed and position) with pieces in `app/_components/og`. Shapes come from roughjs (`app/_lib/og-sketch.ts`, fixed seeds, so every build matches); text uses `app/_fonts/Excalifont-Regular.ttf`, converted from the woff2 with its GSUB table removed because Satori's font parser rejects it. Satori rules: inline styles, flex only, never pass an `undefined` style value, literal `process.cwd()` file paths so tracing stays small. Arrows start below labels, never through them. It is prerendered at build. After changing it, run a production build, save `/opengraph-image` to `.github/assets/banner.png` (the README banner) and update the README alt text.
+- `app/robots.ts` and `app/sitemap.ts` read `SEO` in `app/_constants/seo.ts`. Public pages set a canonical link; the dashboard layout, one time code pages and missing lessons use `SEO.noIndex`.
+- `README.md` follows the layout of naked-vivi's hotel-del-luna README (intro, live link, banner, How I built it, Architecture, SEO, Features, Tech stack, Project structure, Getting started, Deployment, License), with no em dashes and no screenshots section until the product is complete. Keep its status note honest about what is not built yet. `LICENSE` is MIT.
 
 ## Env and secrets
 
