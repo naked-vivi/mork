@@ -14,9 +14,12 @@ const notoMyanmar = Noto_Sans_Myanmar({ variable: "--font-noto-myanmar", subsets
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
+  applicationName: SITE.name,
   title: { default: SITE.title, template: `%s · ${SITE.name}` },
   description: SITE.description,
+  appleWebApp: { title: SITE.name },
   openGraph: { title: SITE.title, description: SITE.description, url: SITE.url, siteName: SITE.name, type: "website" },
+  twitter: { card: "summary", title: SITE.title, description: SITE.description },
 };
 
 export const viewport: Viewport = {

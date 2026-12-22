@@ -8,4 +8,5 @@ export const SITE = {
   demoPath: "/s/demo",
   studioPath: "/studio/new",
   caseStudyHash: "#case-study",
+  iconBackground: "#0a0a0a",
 } as const;

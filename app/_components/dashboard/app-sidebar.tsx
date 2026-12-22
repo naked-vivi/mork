@@ -29,7 +29,7 @@ export function AppSidebar({ user }: { user: { name: string; email: string } }) 
       <SidebarHeader className="border-b">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip={SITE.name} className="font-bold lowercase">
+            <SidebarMenuButton asChild tooltip={SITE.name} className="font-bold lowercase [&_svg]:size-6 group-data-[collapsible=icon]:[&_svg]:size-4">
               <Link href="/dashboard">
                 <MorkMark />
                 <span className="text-base tracking-tight">{SITE.name}</span>
