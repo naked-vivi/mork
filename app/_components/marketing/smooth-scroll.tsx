@@ -51,8 +51,10 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={wrapperRef} data-scroll-wrapper className="h-screen overflow-x-hidden overflow-y-auto">
-      <div ref={contentRef}>{children}</div>
+    <div ref={wrapperRef} data-scroll-wrapper className="no-scrollbar h-screen overflow-x-hidden overflow-y-auto">
+      <div ref={contentRef} className="relative">
+        {children}
+      </div>
     </div>
   );
 }

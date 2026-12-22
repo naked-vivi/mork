@@ -82,7 +82,7 @@ export function SiteHeader() {
                 animate={{ height: "auto", transition: { duration: 0.5, ease: EASE_IN_OUT, delay: isWide ? 0.2 : 0 } }}
                 exit={{ height: 0, transition: { duration: 0.4, ease: EASE_IN_OUT } }}
               >
-                <div data-lenis-prevent className="max-h-[calc(100vh-6rem)] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div data-lenis-prevent className="max-h-[calc(100vh-6rem)] no-scrollbar overflow-y-auto">
                   <motion.div
                     className="grid grid-cols-1 gap-6 p-6 min-[1080px]:grid-cols-3"
                     initial="hidden"
