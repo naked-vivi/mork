@@ -1,11 +1,15 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { AppSidebar } from "@/app/_components/dashboard/app-sidebar";
 import { AppTopbar } from "@/app/_components/dashboard/app-topbar";
 import { SidebarInset, SidebarProvider } from "@/app/_components/ui/sidebar";
+import { SEO } from "@/app/_constants/seo";
 import { getDailyQuota } from "@/app/_server/quota";
 import { requireSession } from "@/app/_server/session";
 
 const SIDEBAR_COOKIE = "sidebar_state";
+
+export const metadata: Metadata = { robots: SEO.noIndex };
 
 export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   const session = await requireSession();

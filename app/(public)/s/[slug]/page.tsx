@@ -7,6 +7,7 @@ import { DotSeparated } from "@/app/_components/shared/dot-separated";
 import { DotText } from "@/app/_components/shared/dot-text";
 import { SpeakerDot } from "@/app/_components/shared/speaker-dot";
 import { DEMO_LESSON, DEMO_LESSON_SLUG } from "@/app/_constants/demo-lesson";
+import { SEO } from "@/app/_constants/seo";
 import { languageLabel } from "@/app/_lib/labels";
 import { getPublicLesson } from "@/app/_server/lessons";
 
@@ -14,8 +15,11 @@ const loadLesson = async (slug: string): Promise<PublicLesson | null> =>
   slug === DEMO_LESSON_SLUG ? DEMO_LESSON : getPublicLesson(slug);
 
 export async function generateMetadata({ params }: PageProps<"/s/[slug]">): Promise<Metadata> {
-  const lesson = await loadLesson((await params).slug);
-  return lesson ? { title: lesson.title, description: lesson.summary } : { title: "Lesson not found" };
+  const { slug } = await params;
+  const lesson = await loadLesson(slug);
+  return lesson
+    ? { title: lesson.title, description: lesson.summary, alternates: { canonical: `/s/${slug}` } }
+    : { title: "Lesson not found", robots: SEO.noIndex };
 }
 
 export default async function PublicLessonPage({ params }: PageProps<"/s/[slug]">) {
