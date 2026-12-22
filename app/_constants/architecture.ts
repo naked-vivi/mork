@@ -93,7 +93,7 @@ const PLAYBACK_Y = 898;
 
 export const ARCHITECTURE: ArchitectureModel = {
   title: "mork architecture",
-  subtitle: "How a written dialogue becomes one two-voice lesson, from the teacher's editor to a student's playback.",
+  subtitle: "How a written dialogue becomes one lesson with a voice for every speaker, from the teacher's editor to a student's playback.",
   summary:
     "Browsers talk to a Next.js app running on a Cloudflare Worker pinned near Singapore. The Worker checks sessions with Better Auth, stores data in Neon PostgreSQL through Prisma, asks the Claude API for structured scripts, asks the Gemini TTS API for speech, stitches the audio in memory and stores it in Cloudflare R2, where students play it.",
   width: 1520,
@@ -197,7 +197,7 @@ export const ARCHITECTURE: ArchitectureModel = {
     {
       id: "gemini-client",
       title: "Speech synthesis",
-      details: ["@google/genai", "two speakers per request"],
+      details: ["@google/genai", "each line in its speaker's voice"],
       tone: "ai",
       logo: "googlegemini",
       x: AI_BOX.x,
@@ -303,7 +303,7 @@ export const ARCHITECTURE: ArchitectureModel = {
     "The teacher's browser sends the dialogue and chosen voices to the Next.js server, which runs on a Cloudflare Worker pinned near Singapore.",
     "Better Auth checks the session cookie on every request (Auth Session), and Prisma reads and writes users, lessons and jobs in Neon PostgreSQL (SQL Queries).",
     "The Claude API turns raw notes into a structured two-speaker script (Structured Script JSON).",
-    "The Gemini TTS API speaks up to two voices per request and returns raw audio (24kHz PCM Audio).",
+    "The Gemini TTS API speaks each line in its speaker's voice and returns raw audio (24kHz PCM Audio).",
     "The WAV stitcher joins the clips in memory and uploads one file to Cloudflare R2 (S3 Upload).",
     "Students open the lesson page at /s/[slug] and play the audio straight from R2 (Zero-Egress Playback).",
   ],
