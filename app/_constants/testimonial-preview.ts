@@ -1,0 +1,42 @@
+export const TESTIMONIAL_PREVIEW: readonly TestimonialItem[] = [
+  {
+    id: "preview-1",
+    name: "Sample Teacher",
+    role: "Preview card",
+    quote: "This card only shows the layout in local development. A real teacher's words take its place once one is published.",
+    lang: "en",
+    rating: 5,
+  },
+  {
+    id: "preview-2",
+    name: "Sample Student",
+    role: "Preview card",
+    quote: "A shorter sample, to check how cards of different lengths line up.",
+    lang: "en",
+    rating: 5,
+  },
+  {
+    id: "preview-3",
+    name: "ตัวอย่าง",
+    role: "Preview card",
+    quote: "ข้อความตัวอย่างสำหรับตรวจการแสดงผลภาษาไทยเท่านั้น",
+    lang: "th",
+    rating: 4,
+  },
+  {
+    id: "preview-4",
+    name: "Sample Parent",
+    role: "Preview card",
+    quote: "A fourth sample, so the carousel has something to scroll to and the dots appear.",
+    lang: "en",
+    rating: 5,
+  },
+  {
+    id: "preview-5",
+    name: "Sample Tutor",
+    role: "Preview card",
+    quote: "The last sample card. None of these ever reach the live site.",
+    lang: "en",
+    rating: 5,
+  },
+];

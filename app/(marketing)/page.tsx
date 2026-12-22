@@ -1,4 +1,4 @@
-import { ArchitectureSection } from "@/app/_components/marketing/architecture-section";
+import { Suspense } from "react";
 import { CaseStudyCarousel } from "@/app/_components/marketing/case-study-carousel";
 import { FaqSection } from "@/app/_components/marketing/faq-section";
 import { FeaturesSection } from "@/app/_components/marketing/features-section";
@@ -6,6 +6,7 @@ import { FinalCta } from "@/app/_components/marketing/final-cta";
 import { HeroSection } from "@/app/_components/marketing/hero-section";
 import { StatsSection } from "@/app/_components/marketing/stats-section";
 import { StepsSection } from "@/app/_components/marketing/steps-section";
+import { TestimonialsSection } from "@/app/_components/marketing/testimonials-section";
 
 export default function LandingPage() {
   return (
@@ -15,7 +16,9 @@ export default function LandingPage() {
       <FeaturesSection />
       <StatsSection />
       <CaseStudyCarousel />
-      <ArchitectureSection />
+      <Suspense fallback={null}>
+        <TestimonialsSection />
+      </Suspense>
       <FaqSection />
       <FinalCta />
     </>

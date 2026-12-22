@@ -62,4 +62,25 @@ type FooterLinkGroup = {
   readonly links: readonly NavLink[];
 };
 
-type PillVariant = "brand" | "foreground" | "white" | "whiteRaised" | "background";
+type LegalSection = {
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+};
+
+type LegalDocumentContent = {
+  readonly title: string;
+  readonly updated: string;
+  readonly intro: string;
+  readonly sections: readonly LegalSection[];
+  readonly contactLabel: string;
+  readonly contactHref: string;
+};
+
+type TestimonialItem = {
+  readonly id: string;
+  readonly name: string;
+  readonly role: string;
+  readonly quote: string;
+  readonly lang: string;
+  readonly rating: number | null;
+};

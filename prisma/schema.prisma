@@ -164,3 +164,17 @@ model UserSettings {
 
   @@map("user_settings")
 }
+
+model Testimonial {
+  id          String    @id @default(cuid())
+  name        String
+  role        String
+  quote       String
+  lang        String    @default("en")
+  rating      Int?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([publishedAt])
+  @@map("testimonial")
+}
