@@ -19,6 +19,13 @@ const storageEnvSchema = z.object({
   R2_PUBLIC_BASE_URL: z.url(),
 });
 
+const socialEnvSchema = z.object({
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  FACEBOOK_CLIENT_ID: z.string().optional(),
+  FACEBOOK_CLIENT_SECRET: z.string().optional(),
+});
+
 const quotaEnvSchema = z.object({
   DAILY_GENERATION_LIMIT: z.coerce.number().int().positive().default(DAILY_GENERATION_LIMIT),
 });
@@ -34,3 +41,18 @@ export const getDatabaseEnv = () => readEnv(databaseEnvSchema, "database");
 export const getAuthEnv = () => readEnv(authEnvSchema, "auth");
 export const getStorageEnv = () => readEnv(storageEnvSchema, "storage");
 export const getQuotaEnv = () => readEnv(quotaEnvSchema, "quota");
+
+const configuredPair = (id?: string, secret?: string) => (id && secret ? { clientId: id, clientSecret: secret } : undefined);
+
+export const getSocialCredentials = () => {
+  const env = socialEnvSchema.parse(process.env);
+  return {
+    google: configuredPair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
+    facebook: configuredPair(env.FACEBOOK_CLIENT_ID, env.FACEBOOK_CLIENT_SECRET),
+  };
+};
+
+export const getEnabledSocialProviders = (): EnabledSocialProviders => {
+  const credentials = getSocialCredentials();
+  return { google: Boolean(credentials.google), facebook: Boolean(credentials.facebook) };
+};

@@ -1,56 +1,64 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { FormAlert } from "@/app/_components/shared/form-alert";
-import { FormTextField } from "@/app/_components/auth/form-text-field";
-import { Button } from "@/app/_components/ui/button";
+import { AuthCheckbox } from "@/app/_components/auth/auth-checkbox";
+import { AuthField } from "@/app/_components/auth/auth-field";
+import { AuthSubmitButton } from "@/app/_components/auth/auth-submit-button";
+import { NewPasswordFields } from "@/app/_components/auth/new-password-fields";
+import { FieldGroup } from "@/app/_components/ui/field";
 import { AUTH } from "@/app/_constants/auth";
+import { AUTH_FIELDS, AUTH_MODES } from "@/app/_constants/auth-page";
 import { authClient } from "@/app/_lib/auth-client";
 import { authErrorMessage } from "@/app/_lib/auth-errors";
-import { signUpSchema } from "@/app/_lib/schemas/auth";
+import { authStepHref } from "@/app/_lib/redirect";
+import { fullName, signUpSchema } from "@/app/_lib/schemas/auth";
 
-export function SignUpForm({ redirectTo }: { redirectTo: string }) {
+const LEGAL_LINK = "font-medium text-foreground underline underline-offset-2 hover:text-foreground/70";
+
+export function SignUpForm({ redirectTo, onError }: { redirectTo: string; onError: (message: string | null) => void }) {
   const router = useRouter();
-  const [formError, setFormError] = useState<string | null>(null);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<SignUpInput>({ resolver: zodResolver(signUpSchema), defaultValues: { name: "", email: "", password: "" } });
+  const form = useForm<SignUpInput>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: { firstName: "", lastName: "", email: "", password: "", confirmPassword: "", acceptTerms: false },
+  });
 
-  const onSubmit = handleSubmit(async (values) => {
-    setFormError(null);
-    const { error } = await authClient.signUp.email(values);
+  const submit = form.handleSubmit(async ({ firstName, lastName, email, password }) => {
+    onError(null);
+    const { error } = await authClient.signUp.email({ name: fullName(firstName, lastName), email, password });
     if (error) {
-      setFormError(authErrorMessage(error));
+      onError(authErrorMessage(error));
       return;
     }
-    router.replace(redirectTo);
-    router.refresh();
+    router.push(authStepHref(AUTH.verifyEmailPath, email, redirectTo));
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <FormAlert message={formError} />
-      <FormTextField id="name" label="Name" autoComplete="name" registration={register("name")} error={errors.name?.message} />
-      <FormTextField id="email" label="Email" type="email" autoComplete="email" registration={register("email")} error={errors.email?.message} />
-      <FormTextField
-        id="password"
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        registration={register("password")}
-        error={errors.password?.message}
-        description={`At least ${AUTH.minPasswordLength} characters.`}
-      />
-      <Button type="submit" variant="brand" size="lg" className="h-10" disabled={isSubmitting}>
-        {isSubmitting ? <Loader2 data-icon="inline-start" className="animate-spin" /> : null}
-        {isSubmitting ? "Creating account" : "Create account"}
-      </Button>
+    <form onSubmit={submit} noValidate>
+      <FieldGroup className="gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AuthField control={form.control} name="firstName" {...AUTH_FIELDS.firstName} required />
+          <AuthField control={form.control} name="lastName" {...AUTH_FIELDS.lastName} />
+        </div>
+        <AuthField control={form.control} name="email" type="email" {...AUTH_FIELDS.email} required />
+        <NewPasswordFields control={form.control} passwordName="password" confirmName="confirmPassword" />
+        <div className="pt-2">
+          <AuthCheckbox control={form.control} name="acceptTerms" required>
+            {AUTH_FIELDS.consent.prefix}{" "}
+            <Link href={AUTH.termsPath} className={LEGAL_LINK}>
+              {AUTH_FIELDS.consent.terms}
+            </Link>{" "}
+            {AUTH_FIELDS.consent.joiner}{" "}
+            <Link href={AUTH.privacyPath} className={LEGAL_LINK}>
+              {AUTH_FIELDS.consent.privacy}
+            </Link>
+            .
+          </AuthCheckbox>
+        </div>
+      </FieldGroup>
+      <AuthSubmitButton label={AUTH_MODES.signUp.submit} pendingLabel={AUTH_MODES.signUp.submitting} pending={form.formState.isSubmitting} />
     </form>
   );
 }
