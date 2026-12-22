@@ -18,7 +18,7 @@ export function MenuContactCard({ title, label, href }: { title: string; label: 
             target="_blank"
             rel="noreferrer"
             aria-label="Mork on GitHub"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-background/10 text-background transition-all duration-300 hover:scale-110 hover:bg-background/20"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-background/10 text-background transition-colors duration-300 hover:bg-background/20"
           >
             <GithubMark className="h-5 w-5" />
           </a>
