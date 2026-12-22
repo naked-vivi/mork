@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { SpeakerDot } from "@/app/_components/shared/speaker-dot";
+import { ScriptLineItem } from "@/app/_components/lesson/script-line-item";
 import { Label } from "@/app/_components/ui/label";
 import { Switch } from "@/app/_components/ui/switch";
+import { speakerNameOf } from "@/app/_lib/labels";
 
 type LessonScriptViewProps = {
   lesson: Pick<PublicLesson, "lines" | "speakers" | "language">;
@@ -12,7 +13,6 @@ type LessonScriptViewProps = {
 export function LessonScriptView({ lesson }: LessonScriptViewProps) {
   const [showRomanization, setShowRomanization] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
-  const speakerName = (key: SpeakerKey) => lesson.speakers.find((speaker) => speaker.key === key)?.name ?? key;
   return (
     <section aria-labelledby="script-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -36,19 +36,14 @@ export function LessonScriptView({ lesson }: LessonScriptViewProps) {
       </div>
       <ol className="divide-y overflow-hidden rounded-2xl border bg-surface">
         {lesson.lines.map((line) => (
-          <li key={line.id} className="grid gap-2 px-5 py-5 sm:grid-cols-[7rem_1fr] sm:gap-6">
-            <span className="flex items-center gap-2 self-start pt-1 text-sm text-muted-foreground">
-              <SpeakerDot speaker={line.speaker} />
-              {speakerName(line.speaker)}
-            </span>
-            <div className="flex flex-col gap-1.5">
-              <p lang={lesson.language} className="font-script text-xl leading-relaxed">
-                {line.text}
-              </p>
-              {showRomanization && line.romanization ? <p className="text-sm text-muted-foreground">{line.romanization}</p> : null}
-              {showTranslation && line.translation ? <p className="text-sm">{line.translation}</p> : null}
-            </div>
-          </li>
+          <ScriptLineItem
+            key={line.id}
+            line={line}
+            speakerName={speakerNameOf(lesson.speakers, line.speaker)}
+            language={lesson.language}
+            showRomanization={showRomanization}
+            showTranslation={showTranslation}
+          />
         ))}
       </ol>
     </section>
