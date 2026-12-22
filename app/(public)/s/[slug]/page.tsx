@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { LessonAudioPanel } from "@/app/_components/lesson/lesson-audio-panel";
 import { LessonScriptView } from "@/app/_components/lesson/lesson-script-view";
 import { VocabularyList } from "@/app/_components/lesson/vocabulary-list";
+import { DotSeparated } from "@/app/_components/shared/dot-separated";
+import { DotText } from "@/app/_components/shared/dot-text";
 import { SpeakerDot } from "@/app/_components/shared/speaker-dot";
 import { DEMO_LESSON, DEMO_LESSON_SLUG } from "@/app/_constants/demo-lesson";
 import { languageLabel } from "@/app/_lib/labels";
@@ -23,10 +25,11 @@ export default async function PublicLessonPage({ params }: PageProps<"/s/[slug]"
     <>
       <header className="flex flex-col gap-4">
         <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
-          {languageLabel(lesson.language)}
-          {lesson.level ? ` · ${lesson.level}` : ""}
+          <DotSeparated items={lesson.level ? [languageLabel(lesson.language), lesson.level] : [languageLabel(lesson.language)]} />
         </p>
-        <h1 className="font-script text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">{lesson.title}</h1>
+        <h1 className="font-script text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">
+          <DotText text={lesson.title} />
+        </h1>
         {lesson.summary ? <p className="max-w-2xl leading-relaxed text-muted-foreground">{lesson.summary}</p> : null}
         <ul className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           {lesson.speakers.map((speaker) => (

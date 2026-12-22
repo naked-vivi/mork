@@ -4,6 +4,8 @@ export const AUDIO_FORMAT = {
   bitsPerSample: 16,
 } as const;
 
+export const AUDIO_FORMAT_LABEL = ["24 kHz", "mono"] as const;
+
 export const WAV_HEADER_BYTES = 44;
 
 export const PAUSE_MS = {

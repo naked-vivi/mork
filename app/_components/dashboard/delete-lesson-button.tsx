@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
+import { DotText } from "@/app/_components/shared/dot-text";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,7 +40,9 @@ export function DeleteLessonButton({ lessonId, title }: { lessonId: string; titl
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this lesson?</AlertDialogTitle>
           <AlertDialogDescription>
-            &ldquo;{title}&rdquo; and every audio file generated for it will be removed. Students with the link will no longer be able to open it.
+            &ldquo;
+            <DotText text={title} />
+            &rdquo; and every audio file generated for it will be removed. Students with the link will no longer be able to open it.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

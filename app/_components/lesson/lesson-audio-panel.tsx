@@ -1,6 +1,8 @@
 import { Download, Volume2 } from "lucide-react";
+import { DotSeparated } from "@/app/_components/shared/dot-separated";
 import { Button } from "@/app/_components/ui/button";
 import { WaveformBars } from "@/app/_components/shared/waveform-bars";
+import { AUDIO_FORMAT_LABEL } from "@/app/_constants/generation";
 import { formatDuration } from "@/app/_lib/format";
 
 type LessonAudioPanelProps = {
@@ -16,7 +18,7 @@ export function LessonAudioPanel({ lesson }: LessonAudioPanelProps) {
           Lesson audio
         </h2>
         <span className="font-mono text-xs text-muted-foreground">
-          {lesson.durationSeconds === null ? "24 kHz · mono" : formatDuration(lesson.durationSeconds)}
+          {lesson.durationSeconds === null ? <DotSeparated items={AUDIO_FORMAT_LABEL} /> : formatDuration(lesson.durationSeconds)}
         </span>
       </div>
       <WaveformBars lines={lesson.lines} barsPerLine={8} className="overflow-hidden" />
