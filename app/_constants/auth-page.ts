@@ -3,7 +3,7 @@ import { AUTH } from "@/app/_constants/auth";
 export const AUTH_MODES: Readonly<Record<AuthMode, AuthModeCopy>> = {
   signUp: {
     title: "Create an account 🚀",
-    description: "Turn dialogues into two-voice lessons.",
+    description: "Give every speaker in your dialogue a voice.",
     socialVerb: "Sign up with",
     submit: "Create account",
     submitting: "Creating account",

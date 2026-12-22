@@ -10,14 +10,15 @@ import {
   Mic,
   Share2,
 } from "lucide-react";
+import { SCRIPT_LIMITS } from "@/app/_constants/generation";
 import { SITE } from "@/app/_constants/site";
 
 export const HERO = {
-  title: "Two Voices One Lesson",
+  title: "One\u00a0Teacher A\u00a0Full\u00a0Cast",
   subtitle: [
     { text: "Paste a script", chip: "rounded" },
     { text: "&" },
-    { text: "hear two voices", chip: "pill" },
+    { text: "hear every voice", chip: "pill" },
     { text: "Skip" },
     { text: "re-recording", chip: "rounded" },
     { text: "every line you teach." },
@@ -29,7 +30,7 @@ export const HERO = {
 export const WHEEL_CARDS: readonly WheelCard[] = [
   { label: "Thai Dialogue", art: { type: "glyph", text: "สวัสดี", lang: "th" } },
   { label: "Burmese Lessons", art: { type: "glyph", text: "မင်္ဂလာပါ", lang: "my" } },
-  { label: "Two Voices", art: { type: "icon", icon: MessagesSquare } },
+  { label: "Many Voices", art: { type: "icon", icon: MessagesSquare } },
   { label: "Voice Replication", art: { type: "icon", icon: Mic } },
   { label: "Script Drafting", art: { type: "icon", icon: FilePenLine } },
   { label: "Romanization", art: { type: "glyph", text: "sà-wàt-dii", lang: "en" } },
@@ -50,8 +51,8 @@ export const STEPS = {
     },
     {
       icon: AudioLines,
-      title: "Pick two voices",
-      description: "Choose from 30 Gemini voices or record your own, then describe how each speaker should sound.",
+      title: "Give everyone a voice",
+      description: "Add as many speakers as the scene needs, pick one of 30 Gemini voices for each, and describe how they should sound.",
     },
     {
       icon: Share2,
@@ -68,8 +69,8 @@ export const FEATURES = {
   items: [
     {
       number: "01",
-      title: "Two speakers, one file",
-      description: "Each speaker gets a distinct voice, and the whole conversation arrives as a single 24 kHz WAV.",
+      title: "Every speaker, one file",
+      description: "Whether it is two speakers or a cast of eight, each gets a distinct voice, and the conversation arrives as a single 24 kHz WAV.",
       art: "script",
     },
     {
@@ -92,7 +93,7 @@ export const STATS = {
   items: [
     { value: 130, suffix: "+", label: "Languages Supported" },
     { value: 30, suffix: "", label: "Prebuilt Voices" },
-    { value: 24, suffix: "kHz", label: "Audio Quality" },
+    { value: SCRIPT_LIMITS.maxSpeakers, suffix: "", label: "Speakers per Dialogue" },
     { value: 20, suffix: "/day", label: "Free Generations" },
   ],
 } as const satisfies { title: string; items: readonly StatItem[] };
@@ -102,7 +103,7 @@ export const CASE_STUDY = {
   slides: [
     {
       title: "Every Dialogue Recorded by Hand",
-      description: "A Thai teacher voiced both speakers of every dialogue herself and recorded again whenever a tone slipped.",
+      description: "A Thai teacher voiced every speaker of every dialogue herself and recorded again whenever a tone slipped.",
       label: "The problem",
       detail: "A classroom in Myanmar",
     },
@@ -119,10 +120,10 @@ export const CASE_STUDY = {
       detail: "Works from Myanmar",
     },
     {
-      title: "Paste a Script, Get Two Voices",
+      title: "Paste a Script, Hear Every Voice",
       description: "She pastes the dialogue, picks a voice for each speaker, and gets the whole conversation as one audio file.",
       label: "The workflow",
-      detail: "Two voices, one file",
+      detail: "Every voice, one file",
     },
     {
       title: "Fix a Line, Not the Whole Take",
@@ -165,7 +166,7 @@ export const FAQ = {
     {
       question: "Which languages can I teach with it?",
       answer:
-        "More than 130, including Thai and Burmese. Pick the language when you write the dialogue, and both speakers will read it aloud in that language.",
+        "More than 130, including Thai and Burmese. Pick the language when you write the dialogue, and every speaker will read it aloud in that language.",
     },
     {
       question: "Do my students need an account?",
@@ -180,7 +181,7 @@ export const FAQ = {
     {
       question: "Can I use my own voice?",
       answer:
-        "Yes. Record a short sample in your browser and use it for one of the two speakers. Your recording stays in your account, and you can delete it at any time.",
+        "Yes. Record a short sample in your browser and use it for any speaker in a dialogue. Your recording stays in your account, and you can delete it at any time.",
     },
     {
       question: "Is Mork free?",
@@ -193,8 +194,8 @@ export const FAQ = {
 } as const satisfies { title: string; items: readonly FaqItem[]; helpText: string; helpCta: NavLink & { label: string } };
 
 export const FINAL_CTA = {
-  title: "Ready to stop recording both voices?",
-  description: "Paste your next dialogue, pick two voices, and send your class one link.",
+  title: "Ready to stop recording every voice?",
+  description: "Paste your next dialogue, give every speaker a voice, and send your class one link.",
   cta: { label: "Try Live Demo", href: SITE.demoPath },
 } as const;
 
@@ -231,7 +232,7 @@ export const MENU = {
 
 export const FOOTER = {
   statement:
-    "Mork turns written dialogues into two-voice lesson audio, so teachers can spend their evenings writing lessons instead of recording them.",
+    "Mork turns written dialogues into lesson audio with a voice for every speaker, so teachers can spend their evenings writing lessons instead of recording them.",
   cta: { label: "Open Studio", href: SITE.studioPath },
   groups: [
     {
@@ -253,7 +254,7 @@ export const FOOTER = {
       ],
     },
   ],
-  headline: ["Two Voices", "One Lesson"],
+  headline: ["One Teacher", "A Full Cast"],
   owner: "mork",
   rights: "All rights reserved.",
   place: "Bangkok, Thailand",

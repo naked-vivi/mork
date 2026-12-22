@@ -11,7 +11,7 @@ export default async function NewDialoguePage() {
   const settings = await getUserSettings(session.user.id);
   return (
     <>
-      <PageHeader title="New dialogue" description="Write two speakers, give each a voice, and save the draft to your library." />
+      <PageHeader title="New dialogue" description="Write the dialogue, give every speaker a voice, and save the draft to your library." />
       <ScriptEditor initialScript={{ language: settings.defaultLanguage }} />
     </>
   );

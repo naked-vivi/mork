@@ -3,7 +3,7 @@ export const EMAIL = {
   wordmark: "mork",
   expiryPrefix: "This code expires in",
   ignoreNote: "If you did not ask for this code, you can ignore this email.",
-  footer: "Mork turns written dialogues into two-voice lesson audio.",
+  footer: "Mork turns written dialogues into lesson audio with a voice for every speaker.",
   colors: { brand: "#ffd900", ink: "#0a0a0a", muted: "#737373", surface: "#f5f5f5", border: "#e5e5e5", page: "#ffffff" },
 } as const;
 
