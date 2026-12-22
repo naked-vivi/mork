@@ -1,0 +1,31 @@
+export const EMAIL = {
+  resendEndpoint: "https://api.resend.com/emails",
+  wordmark: "mork",
+  expiryPrefix: "This code expires in",
+  ignoreNote: "If you did not ask for this code, you can ignore this email.",
+  footer: "Mork turns written dialogues into two-voice lesson audio.",
+  colors: { brand: "#ffd900", ink: "#0a0a0a", muted: "#737373", surface: "#f5f5f5", border: "#e5e5e5", page: "#ffffff" },
+} as const;
+
+export const OTP_EMAIL: Readonly<Record<OtpEmailType, OtpEmailCopy>> = {
+  "email-verification": {
+    subject: "Your Mork verification code",
+    heading: "Verify your email",
+    body: "Enter this code in Mork to finish creating your account.",
+  },
+  "forget-password": {
+    subject: "Your Mork password reset code",
+    heading: "Reset your password",
+    body: "Enter this code in Mork to choose a new password.",
+  },
+  "sign-in": {
+    subject: "Your Mork sign in code",
+    heading: "Sign in to Mork",
+    body: "Enter this code in Mork to sign in.",
+  },
+  "change-email": {
+    subject: "Confirm your new email for Mork",
+    heading: "Confirm your new email",
+    body: "Enter this code in Mork to confirm this email address.",
+  },
+};

@@ -26,6 +26,11 @@ const socialEnvSchema = z.object({
   FACEBOOK_CLIENT_SECRET: z.string().optional(),
 });
 
+const emailEnvSchema = z.object({
+  RESEND_API_KEY: z.string().min(1),
+  EMAIL_FROM: z.string().min(3),
+});
+
 const quotaEnvSchema = z.object({
   DAILY_GENERATION_LIMIT: z.coerce.number().int().positive().default(DAILY_GENERATION_LIMIT),
 });
@@ -41,6 +46,8 @@ export const getDatabaseEnv = () => readEnv(databaseEnvSchema, "database");
 export const getAuthEnv = () => readEnv(authEnvSchema, "auth");
 export const getStorageEnv = () => readEnv(storageEnvSchema, "storage");
 export const getQuotaEnv = () => readEnv(quotaEnvSchema, "quota");
+export const getEmailEnv = () => readEnv(emailEnvSchema, "email");
+export const isEmailConfigured = () => emailEnvSchema.safeParse(process.env).success;
 
 const configuredPair = (id?: string, secret?: string) => (id && secret ? { clientId: id, clientSecret: secret } : undefined);
 

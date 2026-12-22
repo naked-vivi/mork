@@ -1,4 +1,6 @@
-import { AUTH_ERROR_MESSAGES, AUTH_FALLBACK_MESSAGE } from "@/app/_constants/auth-errors";
+import { AUTH_ERROR_MESSAGES, AUTH_FALLBACK_MESSAGE, AUTH_RATE_LIMIT_MESSAGE } from "@/app/_constants/auth-errors";
 
-export const authErrorMessage = (error: { code?: string; message?: string } | null | undefined): string =>
-  (error?.code && AUTH_ERROR_MESSAGES[error.code]) || AUTH_FALLBACK_MESSAGE;
+const RATE_LIMITED = 429;
+
+export const authErrorMessage = (error: { code?: string; message?: string; status?: number } | null | undefined): string =>
+  error?.status === RATE_LIMITED ? AUTH_RATE_LIMIT_MESSAGE : (error?.code && AUTH_ERROR_MESSAGES[error.code]) || AUTH_FALLBACK_MESSAGE;

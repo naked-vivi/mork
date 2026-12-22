@@ -6,6 +6,12 @@ export const AUTH_ERROR_MESSAGES: Readonly<Record<string, string>> = {
   PASSWORD_TOO_LONG: "That password is too long.",
   INVALID_EMAIL: "Enter a valid email address.",
   EMAIL_NOT_VERIFIED: "Verify your email address before signing in.",
+  INVALID_OTP: "That code is not right. Check the email and try again.",
+  OTP_EXPIRED: "That code has expired. Ask for a new one.",
+  TOO_MANY_ATTEMPTS: "Too many wrong codes. Ask for a new one.",
+  USER_NOT_FOUND: "We could not find an account for that email.",
 };
+
+export const AUTH_RATE_LIMIT_MESSAGE = "Too many tries. Wait a minute and try again.";
 
 export const AUTH_FALLBACK_MESSAGE = "Sign in is unavailable right now. Try again in a moment.";
