@@ -2,7 +2,6 @@ import { AudioLines, Library, Mic, Settings2 } from "lucide-react";
 
 export const MARKETING_NAV: readonly NavLink[] = [
   { label: "How it Works", href: "/#how-it-works" },
-  { label: "Architecture", href: "/#architecture" },
   { label: "Case Study", href: "/#case-study" },
   { label: "FAQ", href: "/#faq" },
 ];

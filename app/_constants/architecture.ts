@@ -60,15 +60,6 @@ export const ARCHITECTURE_SPACING = {
   legendArrow: 34,
 } as const;
 
-export const ARCHITECTURE_ROUGH = {
-  roughness: 1,
-  bowing: 1,
-  nodeStroke: 1.4,
-  frameStroke: 1.1,
-  edgeStroke: 1.4,
-  dash: "7 7",
-} as const;
-
 export const ARCHITECTURE_LOGOS: Readonly<Record<ArchitectureLogoSlug, ArchitectureLogo>> = {
   nextdotjs: { title: siNextdotjs.title, path: siNextdotjs.path, color: "#fafafa" },
   betterauth: { title: siBetterauth.title, path: siBetterauth.path, color: "#fafafa" },
