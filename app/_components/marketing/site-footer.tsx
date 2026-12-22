@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal amount={0.5} duration={0.8} className="max-w-md">
             <p className="text-lg leading-relaxed text-black/80">{FOOTER.statement}</p>
-            <PillLink href={FOOTER.cta.href} label={FOOTER.cta.label} variant="whiteRaised" fullWidthOnMobile={false} className="mt-8 pl-4" />
+            <PillLink href={FOOTER.cta.href} label={FOOTER.cta.label} variant="white" fullWidthOnMobile={false} className="mt-8" />
           </Reveal>
           <div className="grid grid-cols-2 gap-8 lg:justify-items-end">
             {FOOTER.groups.map((group) => (
@@ -45,7 +45,7 @@ export function SiteFooter() {
               {FOOTER.headline[1]}
             </p>
             <p className="mt-8 text-sm text-black/50">
-              © {new Date().getFullYear()} {FOOTER.owner}
+              © {new Date().getFullYear()} {FOOTER.owner}. {FOOTER.rights}
             </p>
           </Reveal>
           <div className="flex flex-col justify-between gap-8 lg:items-end lg:text-right">
@@ -76,7 +76,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Mork on GitHub"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-black/10 text-black transition-all duration-300 hover:scale-110 hover:bg-black hover:text-brand"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-black/10 text-black transition-colors duration-300 hover:bg-black hover:text-brand"
               >
                 <GithubMark className="h-4 w-4" />
               </a>

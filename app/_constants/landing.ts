@@ -102,71 +102,90 @@ export const CASE_STUDY = {
   slides: [
     {
       title: "Every Dialogue Recorded by Hand",
-      description:
-        "A Thai teacher voiced both speakers of every classroom dialogue herself and recorded again whenever a tone slipped.",
-      label: "Client problem",
-      detail: "A language classroom in Myanmar",
+      description: "A Thai teacher voiced both speakers of every dialogue herself and recorded again whenever a tone slipped.",
+      label: "The problem",
+      detail: "A classroom in Myanmar",
     },
     {
-      title: "Gemini Is Blocked Where She Teaches",
-      description: "Google AI Studio and the Gemini API are unavailable in Myanmar, so her browser can never call Gemini directly.",
-      label: "Constraint",
-      detail: "Regional access",
+      title: "Voice Tools Were Out of Reach",
+      description: "The AI voice tools that read Thai well are blocked in Myanmar, so she could not use them on her own.",
+      label: "The catch",
+      detail: "Blocked in her country",
     },
     {
-      title: "Every AI Call Leaves From Singapore",
-      description: "Gemini and Claude run on a Cloudflare Worker pinned to a Singapore region, behind one Next.js app.",
-      label: "Technical choice",
-      detail: "Cloudflare Workers",
+      title: "Mork Makes the Voices for Her",
+      description: "She only opens the Mork website. The voices are made outside Myanmar, with no VPN and nothing to install.",
+      label: "The fix",
+      detail: "Works from Myanmar",
     },
     {
-      title: "Audio Stitched Without ffmpeg",
-      description: "Gemini returns 24 kHz PCM. Mork joins the clips in memory and writes one WAV header, right inside the Worker.",
-      label: "Technical choice",
-      detail: "In-memory WAV stitching",
+      title: "Paste a Script, Get Two Voices",
+      description: "She pastes the dialogue, picks a voice for each speaker, and gets the whole conversation as one audio file.",
+      label: "The workflow",
+      detail: "Two voices, one file",
     },
     {
-      title: "Fix a Line, Not the Take",
-      description: "A wrong tone is fixed by regenerating one line, and students replay the finished lesson from a link at home.",
-      label: "Workflow impact",
-      detail: "The classroom",
+      title: "Fix a Line, Not the Whole Take",
+      description: "When a tone comes out wrong, she makes that one line again and the rest of the dialogue stays as it is.",
+      label: "The detail",
+      detail: "Line by line edits",
+    },
+    {
+      title: "One Link for the Whole Class",
+      description: "Every lesson gets its own page, so students replay the dialogue at home with the script right beside it.",
+      label: "The result",
+      detail: "Students replay at home",
     },
   ],
 } as const satisfies { title: string; slides: readonly CarouselSlide[] };
 
-export const ARCHITECTURE = {
-  title: "How a Dialogue Becomes Audio",
-  description: "The browser only talks to Mork. Auth, data, both AI providers and audio storage sit behind one Cloudflare Worker.",
-  sourceHref: `${SITE.repoUrl}/blob/main/docs/mork-architecture.excalidraw`,
+export const TESTIMONIALS = {
+  title: "What Teachers Say",
+  description: "Real words from the teachers and students who use Mork in their classes.",
+  maxShown: 9,
+  maxRating: 5,
+  ratingPrefix: "Rated",
+  ratingSuffix: "out of",
+  dotLabel: "Show testimonial",
+  empty: {
+    message: "Mork is brand new, so this space is saved for the first teachers who use it in class. Their own words will appear here.",
+    name: "mork",
+    role: "Open for the first teachers",
+  },
 } as const;
 
 export const FAQ = {
   title: "Common Questions",
   items: [
     {
-      question: "Does Mork work from Myanmar?",
+      question: "Can I use Mork in Myanmar?",
       answer:
-        "Yes. The teacher's browser only talks to Mork. Every Gemini call runs on a Cloudflare Worker pinned to a Singapore region, so the request never starts from a country where the Gemini API is unavailable.",
+        "Yes. You only visit the Mork website, and the voices are made on Mork's side, outside Myanmar. You do not need a VPN or a Google account.",
     },
     {
-      question: "Which languages are supported?",
+      question: "Which languages can I teach with it?",
       answer:
-        "Any language Gemini TTS supports, which is over 130 on the Flash model, detected automatically from the script. Thai and Burmese need the Flash model because Flash-Lite does not cover them.",
+        "More than 130, including Thai and Burmese. Pick the language when you write the dialogue, and both speakers will read it aloud in that language.",
     },
     {
-      question: "How does voice replication work?",
+      question: "Do my students need an account?",
       answer:
-        "You record a short sample of your own voice in the browser and, with your explicit consent, use it as one of the two speakers. The sample stays in your account and you can delete it at any time.",
+        "No. Every lesson gets its own link. Students open it on a phone or computer to play the audio and read along with the script, romanization and translation.",
     },
     {
-      question: "How is the audio stitched without ffmpeg?",
+      question: "What if one line sounds wrong?",
       answer:
-        "Gemini returns 24 kHz, 16 bit mono PCM. Mork strips each clip's WAV header, joins the raw samples with a short silence between lines, and writes one new 44 byte header.",
+        "Make just that line again. The rest of the dialogue stays as it is, so you never have to redo the whole conversation.",
     },
     {
-      question: "Why this stack?",
+      question: "Can I use my own voice?",
       answer:
-        "Next.js on Cloudflare Workers keeps the app and its API in one deploy close to Southeast Asia. Neon is serverless Postgres, Prisma keeps queries typed, Better Auth keeps sessions in the same database, and R2 serves audio without egress fees.",
+        "Yes. Record a short sample in your browser and use it for one of the two speakers. Your recording stays in your account, and you can delete it at any time.",
+    },
+    {
+      question: "Is Mork free?",
+      answer:
+        "Yes. Mork is a non-commercial project made for language teachers. To keep it fair for everyone, each account can create audio up to 20 times a day.",
     },
   ],
   helpText: "Still have questions? The whole project is open source.",
@@ -196,7 +215,6 @@ export const MENU = {
       links: [
         { label: "How it Works", href: "#how-it-works" },
         { label: "Case Study", href: "#case-study" },
-        { label: "Architecture", href: "#architecture" },
         { label: "FAQ", href: "#faq" },
       ],
     },
@@ -229,14 +247,15 @@ export const FOOTER = {
       title: "Project",
       links: [
         { label: "Case Study", href: "#case-study" },
-        { label: "Architecture", href: "#architecture" },
-        { label: "FAQ", href: "#faq" },
+        { label: "Privacy", href: "/privacy" },
+        { label: "Terms", href: "/terms" },
         { label: "GitHub", href: SITE.repoUrl },
       ],
     },
   ],
   headline: ["Two Voices", "One Lesson"],
   owner: "mork",
+  rights: "All rights reserved.",
   place: "Bangkok, Thailand",
   notes: ["Non-commercial community tool", "Open source on GitHub", "Made for language teachers"],
   sourceLabel: "github.com/naked-vivi/mork",
@@ -246,6 +265,7 @@ export const FOOTER = {
   groups: readonly FooterLinkGroup[];
   headline: readonly string[];
   owner: string;
+  rights: string;
   place: string;
   notes: readonly string[];
   sourceLabel: string;
