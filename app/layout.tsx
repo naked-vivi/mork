@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: SITE.description,
   appleWebApp: { title: SITE.name },
   openGraph: { title: SITE.title, description: SITE.description, url: SITE.url, siteName: SITE.name, type: "website" },
-  twitter: { card: "summary", title: SITE.title, description: SITE.description },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
 };
 
 export const viewport: Viewport = {
