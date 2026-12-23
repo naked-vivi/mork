@@ -114,8 +114,13 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 
 **Accounts**
 - Sign up with an email and password, confirmed by a 6 digit code sent by email
+- Passwords need at least 6 characters with an uppercase letter, a lowercase letter, a number and a symbol, checked on the server too
+- Signing up again with an email that already has an account stops right away with a clear message, and every error shows as a toast
 - Forgot password with a code, then a new password typed twice
-- Google and Facebook sign in, switched on as soon as their keys are set
+- Google and Facebook sign in, switched on as soon as their keys are set, with clear messages when a provider says no
+- Connect or disconnect Google and Facebook from Settings, and sign in with whichever you like; the last way to sign in always stays
+- Change your password from Settings, which signs out every other device and emails you about it
+- A welcome email once your address is confirmed, all emails in one branded template
 - Messages that never reveal which emails have an account
 
 **Experience**
@@ -196,6 +201,7 @@ bun run dev
 | `bun run preview` | Build for Cloudflare and run it locally in the Workers runtime |
 | `bun run deploy` | Build for Cloudflare and deploy with Wrangler |
 | `bun run cf-typegen` | Regenerate Cloudflare types after changing `wrangler.jsonc` |
+| `bun run email:preview` | Write every email to `.email-preview/` to open in a browser |
 
 ### Environment variables
 
