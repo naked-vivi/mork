@@ -1,8 +1,7 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { TbTrash } from "react-icons/tb";
 import { useTransition } from "react";
-import { toast } from "sonner";
 import { DotText } from "@/app/_components/shared/dot-text";
 import {
   AlertDialog,
@@ -17,6 +16,7 @@ import {
 } from "@/app/_components/ui/alert-dialog";
 import { Button } from "@/app/_components/ui/button";
 import { deleteLessonAction } from "@/app/_server/actions/lesson-actions";
+import { notifyError, notifySuccess } from "@/app/_lib/notify";
 
 export function DeleteLessonButton({ lessonId, title }: { lessonId: string; title: string }) {
   const [isPending, startTransition] = useTransition();
@@ -24,16 +24,16 @@ export function DeleteLessonButton({ lessonId, title }: { lessonId: string; titl
     startTransition(async () => {
       const result = await deleteLessonAction(lessonId);
       if (!result.ok) {
-        toast.error(result.error.message);
+        notifyError(result.error.message);
         return;
       }
-      toast.success(result.data.audioRemoved ? "Lesson and its audio deleted." : "Lesson deleted. Its audio will be cleaned up later.");
+      notifySuccess(result.data.audioRemoved ? "Lesson and its audio deleted." : "Lesson deleted. Its audio will be cleaned up later.");
     });
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`Delete ${title}`} disabled={isPending}>
-          <Trash2 />
+        <Button variant="ghost" size="icon" aria-label={`Delete ${title}`} disabled={isPending}>
+          <TbTrash />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

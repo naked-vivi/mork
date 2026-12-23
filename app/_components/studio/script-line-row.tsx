@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { TbArrowDown, TbArrowUp, TbX } from "react-icons/tb";
 import { SpeakerDot } from "@/app/_components/shared/speaker-dot";
 import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
@@ -52,21 +52,19 @@ export function ScriptLineRow({ line, index, total, language, speakerName, speak
             aria-label={`${position} romanization`}
             value={line.romanization ?? ""}
             placeholder="Romanization"
-            className="h-8 text-sm"
             onChange={(event) => update({ romanization: event.target.value })}
           />
           <Input
             aria-label={`${position} translation`}
             value={line.translation ?? ""}
             placeholder="Translation"
-            className="h-8 text-sm"
             onChange={(event) => update({ translation: event.target.value })}
           />
         </div>
       </div>
       <div className="flex gap-1 sm:flex-col">
         <Button type="button" variant="ghost" size="icon-sm" aria-label={`Move ${position} up`} disabled={index === 0} onClick={() => dispatch({ type: "moveLine", id: line.id, offset: -1 })}>
-          <ArrowUp />
+          <TbArrowUp />
         </Button>
         <Button
           type="button"
@@ -76,10 +74,10 @@ export function ScriptLineRow({ line, index, total, language, speakerName, speak
           disabled={index === total - 1}
           onClick={() => dispatch({ type: "moveLine", id: line.id, offset: 1 })}
         >
-          <ArrowDown />
+          <TbArrowDown />
         </Button>
         <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${position}`} onClick={() => dispatch({ type: "removeLine", id: line.id })}>
-          <X />
+          <TbX />
         </Button>
       </div>
     </li>

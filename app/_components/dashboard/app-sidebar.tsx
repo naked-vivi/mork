@@ -17,7 +17,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/app/_components/ui/sidebar";
-import { APP_NAV } from "@/app/_constants/navigation";
+import { APP_NAV, APP_SIDEBAR } from "@/app/_constants/navigation";
 import { SITE } from "@/app/_constants/site";
 
 const isActivePath = (pathname: string, href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
@@ -26,13 +26,16 @@ export function AppSidebar({ user }: { user: { name: string; email: string } }) 
   const pathname = usePathname();
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b">
+      <SidebarHeader className="h-16 justify-center border-b">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip={SITE.name} className="font-bold lowercase [&_svg]:size-6 group-data-[collapsible=icon]:[&_svg]:size-4">
+            <SidebarMenuButton asChild size="lg" tooltip={SITE.name} className="gap-3 [&_svg]:size-8">
               <Link href="/dashboard">
                 <MorkMark />
-                <span className="text-base tracking-tight">{SITE.name}</span>
+                <span className="flex min-w-0 flex-col gap-0.5 leading-none">
+                  <span className="text-base font-bold tracking-tight lowercase">{SITE.name}</span>
+                  <span className="truncate text-xs text-muted-foreground">{APP_SIDEBAR.tagline}</span>
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

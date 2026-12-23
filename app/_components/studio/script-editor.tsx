@@ -1,9 +1,8 @@
 "use client";
 
-import { ClipboardPaste, Loader2, MessageSquarePlus, Save, UserPlus } from "lucide-react";
+import { TbClipboardText, TbDeviceFloppy, TbLoader2, TbMessagePlus, TbUserPlus } from "react-icons/tb";
 import { useRouter } from "next/navigation";
 import { useReducer, useState, useTransition } from "react";
-import { toast } from "sonner";
 import { EmptyState } from "@/app/_components/shared/empty-state";
 import { FormAlert } from "@/app/_components/shared/form-alert";
 import { LanguageSelect } from "@/app/_components/shared/language-select";
@@ -20,6 +19,7 @@ import { pluralize } from "@/app/_lib/format";
 import { lessonScriptSchema } from "@/app/_lib/schemas/lesson";
 import { canAddSpeaker, canRemoveSpeaker, createEditorState, nextSpeaker, scriptEditorReducer, toLessonInput } from "@/app/_lib/script-editor";
 import { saveLessonAction } from "@/app/_server/actions/lesson-actions";
+import { notifySuccess } from "@/app/_lib/notify";
 
 type ScriptEditorProps = {
   initialScript?: Partial<LessonScript>;
@@ -50,7 +50,7 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
         setFormError(result.error.message);
         return;
       }
-      toast.success("Draft saved.");
+      notifySuccess("Draft saved.");
       if (!lessonId) router.replace(`/studio/${result.data.id}`);
     });
   };
@@ -66,7 +66,7 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
               value={state.title}
               maxLength={SCRIPT_LIMITS.maxTitleLength}
               placeholder="At the coffee shop"
-              className="h-10 font-script"
+              className="font-script"
               onChange={(event) => dispatch({ type: "setTitle", title: event.target.value })}
             />
           </Field>
@@ -81,7 +81,7 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
               Script <span className="font-mono text-xs text-muted-foreground">{pluralize(state.lines.length, "line")}</span>
             </h2>
             <Button type="button" variant="ghost" size="sm" aria-expanded={isPasting} onClick={() => setIsPasting((open) => !open)}>
-              <ClipboardPaste data-icon="inline-start" />
+              <TbClipboardText data-icon="inline-start" />
               Paste dialogue
             </Button>
           </header>
@@ -104,7 +104,7 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
           ) : (
             <div className="p-4 sm:p-5">
               <EmptyState
-                icon={MessageSquarePlus}
+                icon={TbMessagePlus}
                 title="No lines yet"
                 description="Add a line for each turn in the conversation, or paste a whole dialogue written as Name: text, with as many speakers as it needs."
               />
@@ -124,13 +124,13 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
           <SpeakerCard key={speaker.key} speaker={speaker} removable={canRemoveSpeaker(state, speaker.key)} dispatch={dispatch} />
         ))}
         <Button type="button" variant="outline" disabled={!canAddSpeaker(state.speakers)} onClick={() => dispatch({ type: "addSpeaker" })}>
-          <UserPlus data-icon="inline-start" />
+          <TbUserPlus data-icon="inline-start" />
           {canAddSpeaker(state.speakers) ? "Add speaker" : `Up to ${SCRIPT_LIMITS.maxSpeakers} speakers`}
         </Button>
         <AudioSettingsPanel model={state.model} pauseMs={state.pauseMs} language={state.language} dispatch={dispatch} />
         <FormAlert message={formError} />
-        <Button type="button" variant="brand" size="lg" className="h-10" onClick={save} disabled={isSaving}>
-          {isSaving ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Save data-icon="inline-start" />}
+        <Button type="button" variant="brand" onClick={save} disabled={isSaving}>
+          {isSaving ? <TbLoader2 data-icon="inline-start" className="animate-spin" /> : <TbDeviceFloppy data-icon="inline-start" />}
           {isSaving ? "Saving" : "Save draft"}
         </Button>
       </aside>
