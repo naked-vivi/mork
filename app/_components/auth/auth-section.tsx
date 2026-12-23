@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { AuthPanel } from "@/app/_components/auth/auth-panel";
-import { AuthShell } from "@/app/_components/auth/auth-shell";
 import { AUTH_MODES } from "@/app/_constants/auth-page";
 import { SITE } from "@/app/_constants/site";
 import { withRedirectParam } from "@/app/_lib/redirect";
@@ -23,8 +22,6 @@ export function AuthSection({ initialMode, redirectTo, socialProviders, initialE
     document.title = `${AUTH_MODES[next].title} · ${SITE.name}`;
   };
   return (
-    <AuthShell>
-      <AuthPanel mode={mode} redirectTo={redirectTo} socialProviders={socialProviders} initialError={initialError} onSwitchMode={switchMode} />
-    </AuthShell>
+    <AuthPanel mode={mode} redirectTo={redirectTo} socialProviders={socialProviders} initialError={initialError} onSwitchMode={switchMode} />
   );
 }
