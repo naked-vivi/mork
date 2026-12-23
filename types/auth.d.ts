@@ -34,3 +34,15 @@ type PasswordFieldCopy = {
   readonly placeholder: string;
   readonly toggleLabel: string;
 };
+
+type SignInProviderId = "credential" | SocialProviderId;
+
+type SettingsNotice = {
+  readonly tone: "success" | "error";
+  readonly message: string;
+};
+
+type SignInAccount = {
+  readonly id: string;
+  readonly providerId: string;
+};
