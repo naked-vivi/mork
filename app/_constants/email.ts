@@ -4,6 +4,7 @@ export const EMAIL = {
   expiryPrefix: "This code expires in",
   ignoreNote: "If you did not ask for this code, you can ignore this email.",
   footer: "Mork turns written dialogues into lesson audio with a voice for every speaker.",
+  logoPath: "/icon-192.png",
   colors: { brand: "#ffd900", ink: "#0a0a0a", muted: "#737373", surface: "#f5f5f5", border: "#e5e5e5", page: "#ffffff" },
 } as const;
 
@@ -29,3 +30,26 @@ export const OTP_EMAIL: Readonly<Record<OtpEmailType, OtpEmailCopy>> = {
     body: "Enter this code in Mork to confirm this email address.",
   },
 };
+
+export const WELCOME_EMAIL = {
+  subject: "Welcome to Mork",
+  heading: "Your account is ready",
+  greeting: "Hi",
+  body: [
+    "Paste your first dialogue, give every speaker a voice, and Mork keeps the whole conversation in one lesson your class can replay.",
+    "Write it as Name: line, with as many speakers as the scene needs.",
+  ],
+  button: { label: "Write your first dialogue", path: "/studio/new" },
+} as const;
+
+export const PASSWORD_CHANGED_EMAIL = {
+  subject: "Your Mork password was changed",
+  heading: "Your password was changed",
+  greeting: "Hi",
+  body: [
+    "The password for your Mork account was just changed, and every other device was signed out.",
+    "If this was you, there is nothing else to do.",
+  ],
+  warning: "If you did not change it, reset your password right away to lock the account again.",
+  button: { label: "Reset my password", path: "/forgot-password" },
+} as const;

@@ -18,3 +18,18 @@ type OutgoingEmail = {
   readonly html: string;
   readonly text: string;
 };
+
+type EmailRecipient = {
+  readonly email: string;
+  readonly name: string;
+};
+
+type EmailLayoutInput = {
+  readonly subject: string;
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+  readonly code?: string;
+  readonly button?: { readonly label: string; readonly href: string };
+  readonly notes: readonly string[];
+  readonly logoUrl: string;
+};

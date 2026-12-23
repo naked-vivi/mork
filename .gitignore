@@ -50,3 +50,6 @@ cloudflare-env.d.ts
 
 # prisma
 /generated
+
+# local email previews
+/.email-preview
