@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MotionProvider>
             <TooltipProvider delayDuration={200}>
               {children}
-              <Toaster />
+              <Toaster richColors closeButton />
             </TooltipProvider>
           </MotionProvider>
         </ThemeProvider>

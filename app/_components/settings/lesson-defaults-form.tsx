@@ -1,13 +1,13 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { TbLoader2 } from "react-icons/tb";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 import { LanguageSelect } from "@/app/_components/shared/language-select";
 import { Button } from "@/app/_components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/app/_components/ui/field";
 import { Switch } from "@/app/_components/ui/switch";
 import { saveSettingsAction } from "@/app/_server/actions/settings-actions";
+import { notifyError, notifySuccess } from "@/app/_lib/notify";
 
 export function LessonDefaultsForm({ initial }: { initial: UserSettingsInput }) {
   const [values, setValues] = useState<UserSettingsInput>(initial);
@@ -15,8 +15,8 @@ export function LessonDefaultsForm({ initial }: { initial: UserSettingsInput }) 
   const save = () =>
     startSaving(async () => {
       const result = await saveSettingsAction(values);
-      if (result.ok) toast.success("Lesson defaults saved.");
-      else toast.error(result.error.message);
+      if (result.ok) notifySuccess("Lesson defaults saved.");
+      else notifyError(result.error.message);
     });
   return (
     <div className="flex flex-col gap-5">
@@ -37,7 +37,7 @@ export function LessonDefaultsForm({ initial }: { initial: UserSettingsInput }) 
         </div>
       </Field>
       <Button type="button" variant="brand" className="self-start" onClick={save} disabled={isSaving}>
-        {isSaving ? <Loader2 data-icon="inline-start" className="animate-spin" /> : null}
+        {isSaving ? <TbLoader2 data-icon="inline-start" className="animate-spin" /> : null}
         {isSaving ? "Saving" : "Save defaults"}
       </Button>
     </div>
