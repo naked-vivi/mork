@@ -175,3 +175,12 @@ model Testimonial {
   @@index([publishedAt])
   @@map("testimonial")
 }
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}

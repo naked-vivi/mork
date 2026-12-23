@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { AUTH } from "@/app/_constants/auth";
+import { PASSWORD_RULE_MESSAGE } from "@/app/_constants/auth-errors";
+import { PASSWORD_PATTERNS } from "@/app/_lib/password";
 
 export const emailField = z.email("Enter a valid email address.").trim().toLowerCase();
 
-const passwordField = z
-  .string()
-  .min(AUTH.minPasswordLength, `Use at least ${AUTH.minPasswordLength} characters.`)
-  .max(AUTH.maxPasswordLength, `Keep it under ${AUTH.maxPasswordLength} characters.`);
+const passwordField = PASSWORD_PATTERNS.reduce(
+  (schema, pattern) => schema.regex(pattern, PASSWORD_RULE_MESSAGE),
+  z.string().min(AUTH.minPasswordLength, PASSWORD_RULE_MESSAGE).max(AUTH.maxPasswordLength, `Keep it under ${AUTH.maxPasswordLength} characters.`),
+);
 
 const newPasswordSchema = z.object({
   password: passwordField,
@@ -43,6 +45,10 @@ export const otpSchema = z.object({
 });
 
 export const resetPasswordSchema = newPasswordSchema.refine(samePassword, passwordsMatch);
+
+export const changePasswordSchema = z
+  .object({ currentPassword: z.string().min(1, "Enter your current password."), ...newPasswordSchema.shape })
+  .refine(samePassword, passwordsMatch);
 
 export const fullName = (firstName: string, lastName: string): string => `${firstName} ${lastName}`.trim();
 

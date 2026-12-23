@@ -1,5 +1,5 @@
 export const AUTH = {
-  minPasswordLength: 8,
+  minPasswordLength: 6,
   maxPasswordLength: 128,
   maxNameLength: 60,
   loginPath: "/login",
@@ -20,4 +20,28 @@ export const AUTH = {
   otpResendSeconds: 60,
   otpRateLimit: { window: 60, max: 5 },
   resetCodeStorageKey: "mork:reset-code",
+  settingsPath: "/settings",
+  linkedParam: "linked",
+  trustedProviders: ["google", "facebook"],
+  changePasswordEndpoint: "/change-password",
+  signUpEndpoint: "/sign-up/email",
+  newPasswordFields: {
+    "/sign-up/email": "password",
+    "/email-otp/reset-password": "password",
+    "/change-password": "newPassword",
+    "/reset-password": "newPassword",
+  },
+  toastIds: { urlError: "auth-url-error", urlSuccess: "auth-url-success" },
+  rateLimit: {
+    window: 60,
+    max: 60,
+    rules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-up/email": { window: 300, max: 3 },
+      "/change-password": { window: 300, max: 5 },
+      "/sign-in/social": { window: 60, max: 10 },
+      "/link-social": { window: 60, max: 10 },
+      "/unlink-account": { window: 60, max: 10 },
+    },
+  },
 } as const;
