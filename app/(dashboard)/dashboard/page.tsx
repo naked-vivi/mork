@@ -1,4 +1,4 @@
-import { AudioLines, Plus } from "lucide-react";
+import { TbPlus, TbWaveSine } from "react-icons/tb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LessonRow } from "@/app/_components/dashboard/lesson-row";
@@ -26,7 +26,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/dashboar
         actions={
           <Button asChild variant="brand">
             <Link href={SITE.studioPath}>
-              <Plus data-icon="inline-start" />
+              <TbPlus data-icon="inline-start" />
               New dialogue
             </Link>
           </Button>
@@ -41,7 +41,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/dashboar
         </ul>
       ) : (
         <EmptyState
-          icon={AudioLines}
+          icon={TbWaveSine}
           title={query ? "No lessons match that title" : "No lessons yet"}
           description={
             query

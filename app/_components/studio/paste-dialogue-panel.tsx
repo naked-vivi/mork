@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardPaste } from "lucide-react";
+import { TbClipboardText } from "react-icons/tb";
 import { useState } from "react";
 import { FormAlert } from "@/app/_components/shared/form-alert";
 import { Button } from "@/app/_components/ui/button";
@@ -47,7 +47,7 @@ export function PasteDialoguePanel({ dispatch, onDone }: { dispatch: React.Dispa
       <FormAlert message={error} />
       <div className="flex gap-2">
         <Button type="button" size="sm" onClick={importLines} disabled={text.trim().length === 0}>
-          <ClipboardPaste data-icon="inline-start" />
+          <TbClipboardText data-icon="inline-start" />
           Import lines
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onDone}>

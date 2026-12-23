@@ -22,7 +22,7 @@ type NavLink = {
 };
 
 type AppNavItem = NavLink & {
-  readonly icon: import("lucide-react").LucideIcon;
+  readonly icon: import("react-icons").IconType;
 };
 
 type PillVariant = "brand" | "foreground" | "white" | "background" | "outline";

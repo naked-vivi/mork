@@ -1,15 +1,4 @@
-import {
-  AudioLines,
-  BookOpen,
-  ClipboardPaste,
-  FilePenLine,
-  Gauge,
-  Languages,
-  Link2,
-  MessagesSquare,
-  Mic,
-  Share2,
-} from "lucide-react";
+import { TbBook, TbClipboardText, TbFilePencil, TbGauge, TbLanguage, TbLink, TbMessages, TbMicrophone, TbShare, TbWaveSine } from "react-icons/tb";
 import { SCRIPT_LIMITS } from "@/app/_constants/generation";
 import { SITE } from "@/app/_constants/site";
 
@@ -30,32 +19,32 @@ export const HERO = {
 export const WHEEL_CARDS: readonly WheelCard[] = [
   { label: "Thai Dialogue", art: { type: "glyph", text: "สวัสดี", lang: "th" } },
   { label: "Burmese Lessons", art: { type: "glyph", text: "မင်္ဂလာပါ", lang: "my" } },
-  { label: "Many Voices", art: { type: "icon", icon: MessagesSquare } },
-  { label: "Voice Replication", art: { type: "icon", icon: Mic } },
-  { label: "Script Drafting", art: { type: "icon", icon: FilePenLine } },
+  { label: "Many Voices", art: { type: "icon", icon: TbMessages } },
+  { label: "Voice Replication", art: { type: "icon", icon: TbMicrophone } },
+  { label: "Script Drafting", art: { type: "icon", icon: TbFilePencil } },
   { label: "Romanization", art: { type: "glyph", text: "sà-wàt-dii", lang: "en" } },
-  { label: "Translation", art: { type: "icon", icon: Languages } },
-  { label: "Vocabulary Notes", art: { type: "icon", icon: BookOpen } },
-  { label: "Speed Control", art: { type: "icon", icon: Gauge } },
+  { label: "Translation", art: { type: "icon", icon: TbLanguage } },
+  { label: "Vocabulary Notes", art: { type: "icon", icon: TbBook } },
+  { label: "Speed Control", art: { type: "icon", icon: TbGauge } },
   { label: "24 kHz Audio", art: { type: "waveform" } },
-  { label: "Shareable Lessons", art: { type: "icon", icon: Link2 } },
+  { label: "Shareable Lessons", art: { type: "icon", icon: TbLink } },
 ];
 
 export const STEPS = {
   title: "Get Started",
   items: [
     {
-      icon: ClipboardPaste,
+      icon: TbClipboardText,
       title: "Paste the dialogue",
       description: "Write it line by line or paste it as Name: text. Claude can draft one from a topic and level.",
     },
     {
-      icon: AudioLines,
+      icon: TbWaveSine,
       title: "Give everyone a voice",
       description: "Add as many speakers as the scene needs, pick one of 30 Gemini voices for each, and describe how they should sound.",
     },
     {
-      icon: Share2,
+      icon: TbShare,
       title: "Share one link",
       description: "Mork stitches one audio file and gives students a lesson page they can replay at home.",
     },

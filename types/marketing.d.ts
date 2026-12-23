@@ -5,7 +5,7 @@ type HeroChip = {
 
 type CardArtKind =
   | { readonly type: "glyph"; readonly text: string; readonly lang: string }
-  | { readonly type: "icon"; readonly icon: import("lucide-react").LucideIcon }
+  | { readonly type: "icon"; readonly icon: import("react-icons").IconType }
   | { readonly type: "waveform" };
 
 type WheelCard = {
@@ -16,7 +16,7 @@ type WheelCard = {
 type StepItem = {
   readonly title: string;
   readonly description: string;
-  readonly icon: import("lucide-react").LucideIcon;
+  readonly icon: import("react-icons").IconType;
 };
 
 type FeatureArtKind = "script" | "regenerate" | "lesson";

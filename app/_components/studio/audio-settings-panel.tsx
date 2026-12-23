@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines } from "lucide-react";
+import { TbWaveSine } from "react-icons/tb";
 import { Button } from "@/app/_components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/app/_components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/_components/ui/select";
@@ -59,7 +59,7 @@ export function AudioSettingsPanel({ model, pauseMs, language, dispatch }: Audio
       </Field>
       <div className="flex flex-col gap-2 border-t pt-4">
         <Button type="button" disabled aria-describedby="generate-note">
-          <AudioLines data-icon="inline-start" />
+          <TbWaveSine data-icon="inline-start" />
           Generate audio
         </Button>
         <p id="generate-note" className="text-xs leading-relaxed text-muted-foreground">

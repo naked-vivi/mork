@@ -1,4 +1,4 @@
-import { Mic } from "lucide-react";
+import { TbMicrophone } from "react-icons/tb";
 import type { Metadata } from "next";
 import { PageHeader } from "@/app/_components/dashboard/page-header";
 import { EmptyState } from "@/app/_components/shared/empty-state";
@@ -32,7 +32,7 @@ export default async function VoicesPage() {
           </ul>
         ) : (
           <EmptyState
-            icon={Mic}
+            icon={TbMicrophone}
             title="No saved voice sets yet"
             description="When a voice combination works well for a lesson, save it here so the next dialogue starts with the same cast."
           />

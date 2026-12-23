@@ -1,4 +1,4 @@
-import { RefreshCw, Play } from "lucide-react";
+import { TbPlayerPlayFilled, TbRefresh } from "react-icons/tb";
 import { DEMO_LESSON } from "@/app/_constants/demo-lesson";
 
 const SURFACE =
@@ -38,7 +38,7 @@ export function FeatureArt({ kind }: { kind: FeatureArtKind }) {
             />
           ))}
           <span className="absolute -top-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white">
-            <RefreshCw aria-hidden="true" className="size-3" />
+            <TbRefresh aria-hidden="true" className="size-3" />
             Line 4
           </span>
         </div>
@@ -53,7 +53,7 @@ export function FeatureArt({ kind }: { kind: FeatureArtKind }) {
           ที่ร้านกาแฟ
         </span>
         <span className="flex items-center gap-2 rounded-lg bg-neutral-900 px-2 py-1.5 text-white">
-          <Play aria-hidden="true" className="size-3 fill-current" />
+          <TbPlayerPlayFilled aria-hidden="true" className="size-3" />
           <span className="h-1 flex-1 rounded-full bg-white/40" />
         </span>
         {[0, 1, 2].map((row) => (

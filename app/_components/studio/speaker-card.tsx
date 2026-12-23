@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { TbX } from "react-icons/tb";
 import { VoiceSelect } from "@/app/_components/studio/voice-select";
 import { SpeakerDot } from "@/app/_components/shared/speaker-dot";
 import { Button } from "@/app/_components/ui/button";
@@ -33,7 +33,7 @@ export function SpeakerCard({ speaker, removable, dispatch }: SpeakerCardProps) 
         disabled={!removable}
         onClick={() => dispatch({ type: "removeSpeaker", key: speaker.key })}
       >
-        <X />
+        <TbX />
       </Button>
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-name`}>Name</FieldLabel>

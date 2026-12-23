@@ -1,4 +1,4 @@
-import { Download, Volume2 } from "lucide-react";
+import { TbDownload, TbVolume } from "react-icons/tb";
 import { DotSeparated } from "@/app/_components/shared/dot-separated";
 import { Button } from "@/app/_components/ui/button";
 import { WaveformBars } from "@/app/_components/shared/waveform-bars";
@@ -14,7 +14,7 @@ export function LessonAudioPanel({ lesson }: LessonAudioPanelProps) {
     <section aria-labelledby="audio-title" className="flex flex-col gap-4 rounded-2xl border bg-surface p-5 sm:p-6">
       <div className="flex items-center justify-between gap-4">
         <h2 id="audio-title" className="flex items-center gap-2 text-sm font-medium">
-          <Volume2 aria-hidden="true" className="size-4 text-muted-foreground" />
+          <TbVolume aria-hidden="true" className="size-4 text-muted-foreground" />
           Lesson audio
         </h2>
         <span className="font-mono text-xs text-muted-foreground">
@@ -27,7 +27,7 @@ export function LessonAudioPanel({ lesson }: LessonAudioPanelProps) {
           <audio controls preload="metadata" src={lesson.audioUrl} className="w-full" aria-label="Play the whole dialogue" />
           <Button asChild variant="outline" size="sm">
             <a href={lesson.audioUrl} download={`${lesson.slug}.wav`}>
-              <Download data-icon="inline-start" />
+              <TbDownload data-icon="inline-start" />
               WAV
             </a>
           </Button>

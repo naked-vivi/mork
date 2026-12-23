@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { TbChevronDown } from "react-icons/tb";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE_OUT_EXPO } from "@/app/_constants/motion";
 
@@ -33,7 +33,7 @@ export function FaqRow({ item, index, isOpen, onToggle }: FaqRowProps) {
         >
           <span className="pr-8 text-lg font-medium text-foreground md:text-xl">{item.question}</span>
           <motion.span className="shrink-0 text-foreground/50" animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}>
-            <ChevronDown aria-hidden="true" className="h-5 w-5" />
+            <TbChevronDown aria-hidden="true" className="h-5 w-5" />
           </motion.span>
         </button>
       </h3>

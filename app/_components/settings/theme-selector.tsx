@@ -1,14 +1,14 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { TbDeviceDesktop, TbMoon, TbSun } from "react-icons/tb";
 import { useTheme } from "next-themes";
 import { Button } from "@/app/_components/ui/button";
 import { useHasMounted } from "@/app/_hooks/use-has-mounted";
 
 const THEMES = [
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "light", label: "Light", icon: Sun },
-  { value: "system", label: "System", icon: Monitor },
+  { value: "dark", label: "Dark", icon: TbMoon },
+  { value: "light", label: "Light", icon: TbSun },
+  { value: "system", label: "System", icon: TbDeviceDesktop },
 ] as const;
 
 export function ThemeSelector() {

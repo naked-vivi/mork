@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
 
+import { TbArrowLeft, TbArrowRight } from "react-icons/tb";
 type CarouselArrowProps = {
   direction: "left" | "right";
   disabled: boolean;
@@ -7,7 +7,7 @@ type CarouselArrowProps = {
 };
 
 export function CarouselArrow({ direction, disabled, onClick }: CarouselArrowProps) {
-  const Icon = direction === "left" ? ArrowLeft : ArrowRight;
+  const Icon = direction === "left" ? TbArrowLeft : TbArrowRight;
   return (
     <button
       type="button"

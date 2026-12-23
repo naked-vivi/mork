@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic, RotateCcw, Square } from "lucide-react";
+import { TbMicrophone, TbPlayerStop, TbRotate } from "react-icons/tb";
 import { useState } from "react";
 import { FormAlert } from "@/app/_components/shared/form-alert";
 import { Button } from "@/app/_components/ui/button";
@@ -42,7 +42,7 @@ export function VoiceRecorder() {
           onClick={isRecording ? recorder.stop : recorder.start}
           className="rounded-full"
         >
-          {isRecording ? <Square /> : <Mic />}
+          {isRecording ? <TbPlayerStop /> : <TbMicrophone />}
         </Button>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="font-mono text-sm" aria-live="polite">
@@ -52,7 +52,7 @@ export function VoiceRecorder() {
         </div>
         {recorder.status === "recorded" ? (
           <Button type="button" variant="ghost" size="sm" onClick={recorder.reset}>
-            <RotateCcw data-icon="inline-start" />
+            <TbRotate data-icon="inline-start" />
             Record again
           </Button>
         ) : null}

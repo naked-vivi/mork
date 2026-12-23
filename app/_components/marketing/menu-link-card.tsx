@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { TbArrowUpRight } from "react-icons/tb";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { MENU_CARD_VARIANTS } from "@/app/_constants/motion";
@@ -21,7 +21,7 @@ export function MenuLinkCard({ group, onNavigate }: { group: MenuGroup; onNaviga
                 {link.label}
                 {link.badge ? <span className="rounded bg-brand px-2 py-0.5 text-xs font-medium text-black uppercase">{link.badge}</span> : null}
               </span>
-              <ArrowUpRight
+              <TbArrowUpRight
                 aria-hidden="true"
                 className="h-5 w-5 opacity-50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
               />
