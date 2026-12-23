@@ -30,6 +30,15 @@ export const SOCIAL_PROVIDERS: readonly { id: SocialProviderId; label: string }[
 
 export const SOCIAL_ERROR_MESSAGE = "We could not sign you in with that account. Try again, or use your email instead.";
 
+export const SOCIAL_ERROR_MESSAGES: Readonly<Record<string, string>> = {
+  account_not_linked: "This email already has a Mork account. Sign in with your email and password, then connect this account in Settings.",
+  email_not_found: "That account did not share an email address. Allow email access when asked, or sign up with your email instead.",
+  email_not_verified: "Verify your email address first, then try again.",
+  account_already_linked_to_different_user: "That account is already connected to a different Mork account.",
+  email_does_not_match: "Connect an account that uses the same email address as your Mork account.",
+  unable_to_link_account: "We could not connect that account. Try again in a moment.",
+};
+
 export const AUTH_FIELDS = {
   firstName: { label: "First name", placeholder: "Your Name", autoComplete: "given-name" },
   lastName: { label: "Last name", placeholder: "Optional", autoComplete: "family-name" },

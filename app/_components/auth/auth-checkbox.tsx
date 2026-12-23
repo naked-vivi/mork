@@ -32,7 +32,6 @@ export function AuthCheckbox<T extends FieldValues>({ control, name, required = 
             required={required}
             aria-invalid={fieldState.invalid}
             aria-describedby={fieldState.invalid ? errorId : undefined}
-            className="cursor-pointer duration-300 ease-in-out focus-visible:border-brand focus-visible:ring-0 aria-invalid:ring-0"
           />
           <FieldContent>
             <FieldLabel htmlFor={id} className="block cursor-pointer text-[13px] leading-5 font-normal text-muted-foreground">

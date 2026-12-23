@@ -14,10 +14,11 @@ import { authClient } from "@/app/_lib/auth-client";
 import { authErrorMessage } from "@/app/_lib/auth-errors";
 import { authStepHref } from "@/app/_lib/redirect";
 import { signInSchema } from "@/app/_lib/schemas/auth";
+import { notifyError } from "@/app/_lib/notify";
 
 const EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED";
 
-export function SignInForm({ redirectTo, onError }: { redirectTo: string; onError: (message: string | null) => void }) {
+export function SignInForm({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const form = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
@@ -25,14 +26,13 @@ export function SignInForm({ redirectTo, onError }: { redirectTo: string; onErro
   });
 
   const submit = form.handleSubmit(async (values) => {
-    onError(null);
     const { error } = await authClient.signIn.email(values);
     if (error?.code === EMAIL_NOT_VERIFIED) {
       router.push(authStepHref(AUTH.verifyEmailPath, values.email, redirectTo));
       return;
     }
     if (error) {
-      onError(authErrorMessage(error));
+      notifyError(authErrorMessage(error));
       return;
     }
     router.replace(redirectTo);

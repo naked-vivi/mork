@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { TbLoader2 } from "react-icons/tb";
 import { useState } from "react";
 import { FacebookMark } from "@/app/_components/brand/facebook-mark";
 import { GoogleMark } from "@/app/_components/brand/google-mark";
@@ -8,6 +8,7 @@ import { PillButton } from "@/app/_components/shared/pill-button";
 import { AUTH } from "@/app/_constants/auth";
 import { SOCIAL_ERROR_MESSAGE, SOCIAL_PROVIDERS } from "@/app/_constants/auth-page";
 import { authClient } from "@/app/_lib/auth-client";
+import { notifyError } from "@/app/_lib/notify";
 
 const ICONS: Readonly<Record<SocialProviderId, React.ReactNode>> = {
   google: <GoogleMark className="size-4 shrink-0" />,
@@ -18,10 +19,9 @@ type SocialAuthButtonsProps = {
   verb: string;
   redirectTo: string;
   enabled: EnabledSocialProviders;
-  onError: (message: string) => void;
 };
 
-export function SocialAuthButtons({ verb, redirectTo, enabled, onError }: SocialAuthButtonsProps) {
+export function SocialAuthButtons({ verb, redirectTo, enabled }: SocialAuthButtonsProps) {
   const [pending, setPending] = useState<SocialProviderId | null>(null);
 
   const start = async (provider: SocialProviderId) => {
@@ -29,11 +29,11 @@ export function SocialAuthButtons({ verb, redirectTo, enabled, onError }: Social
     const { error } = await authClient.signIn.social({
       provider,
       callbackURL: redirectTo,
-      errorCallbackURL: `${AUTH.loginPath}?${AUTH.errorParam}=social`,
+      errorCallbackURL: AUTH.loginPath,
     });
     if (error) {
       setPending(null);
-      onError(SOCIAL_ERROR_MESSAGE);
+      notifyError(SOCIAL_ERROR_MESSAGE);
     }
   };
 
@@ -44,7 +44,7 @@ export function SocialAuthButtons({ verb, redirectTo, enabled, onError }: Social
           key={id}
           variant="outline"
           label={`${verb} ${label}`}
-          icon={pending === id ? <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" /> : ICONS[id]}
+          icon={pending === id ? <TbLoader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" /> : ICONS[id]}
           disabled={!enabled[id] || pending !== null}
           busy={pending === id}
           title={enabled[id] ? undefined : `${label} sign-in is not set up yet`}

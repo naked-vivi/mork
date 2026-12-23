@@ -1,21 +1,25 @@
+import { redirect } from "next/navigation";
 import { AuthSection } from "@/app/_components/auth/auth-section";
 import { AUTH } from "@/app/_constants/auth";
-import { SOCIAL_ERROR_MESSAGE } from "@/app/_constants/auth-page";
+import { socialErrorMessage } from "@/app/_lib/auth-errors";
 import { safeRedirectPath } from "@/app/_lib/redirect";
 import { getEnabledSocialProviders } from "@/app/_server/env";
+import { getSession } from "@/app/_server/session";
 
 type AuthRouteProps = {
   mode: AuthMode;
   searchParams: Record<string, string | string[] | undefined>;
 };
 
-export function AuthRoute({ mode, searchParams }: AuthRouteProps) {
+export async function AuthRoute({ mode, searchParams }: AuthRouteProps) {
+  const redirectTo = safeRedirectPath(searchParams[AUTH.redirectParam], AUTH.homePath);
+  if (await getSession()) redirect(redirectTo);
   return (
     <AuthSection
       initialMode={mode}
-      redirectTo={safeRedirectPath(searchParams[AUTH.redirectParam], AUTH.homePath)}
+      redirectTo={redirectTo}
       socialProviders={getEnabledSocialProviders()}
-      initialError={searchParams[AUTH.errorParam] ? SOCIAL_ERROR_MESSAGE : null}
+      initialError={socialErrorMessage(searchParams[AUTH.errorParam])}
     />
   );
 }

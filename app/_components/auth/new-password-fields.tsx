@@ -13,7 +13,7 @@ type NewPasswordFieldsProps<T extends FieldValues> = {
 
 export function NewPasswordFields<T extends FieldValues>({ control, passwordName, confirmName, passwordCopy = AUTH_FIELDS.password }: NewPasswordFieldsProps<T>) {
   return (
-    <div className="grid items-start gap-4 sm:grid-cols-2">
+    <div className="flex flex-col gap-4">
       <PasswordField control={control} name={passwordName} autoComplete="new-password" copy={passwordCopy} />
       <PasswordField control={control} name={confirmName} autoComplete="new-password" copy={AUTH_FIELDS.confirmPassword} />
     </div>

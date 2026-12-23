@@ -36,7 +36,7 @@ export function AuthField<T extends FieldValues>({ control, name, label, type = 
             </FieldLabel>
             {labelAside}
           </div>
-          <InputGroup className="h-auto min-h-11 rounded-md ring-0! duration-300 ease-in-out focus-within:border-brand! focus-within:has-aria-invalid:border-destructive!">
+          <InputGroup>
             <InputGroupInput
               {...field}
               id={id}
@@ -48,7 +48,7 @@ export function AuthField<T extends FieldValues>({ control, name, label, type = 
               aria-describedby={fieldState.invalid ? errorId : undefined}
               className="h-auto self-stretch px-3.5 text-foreground"
             />
-            {trailing ? <InputGroupAddon align="inline-end">{trailing}</InputGroupAddon> : null}
+            {trailing ? <InputGroupAddon align="inline-end" className="py-0">{trailing}</InputGroupAddon> : null}
           </InputGroup>
           {fieldState.invalid ? <FieldError id={errorId} errors={[fieldState.error]} className="text-xs" /> : null}
         </Field>

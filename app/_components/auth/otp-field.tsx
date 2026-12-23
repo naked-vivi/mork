@@ -25,8 +25,8 @@ export function OtpField({ control, disabled, onComplete }: OtpFieldProps) {
       control={control}
       name="otp"
       render={({ field, fieldState }) => (
-        <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={id}>
+        <Field data-invalid={fieldState.invalid} className="items-center text-center">
+          <FieldLabel htmlFor={id} className="justify-center">
             <span>
               {AUTH_FIELDS.otp.label}
               <RequiredMark />
@@ -45,15 +45,15 @@ export function OtpField({ control, disabled, onComplete }: OtpFieldProps) {
             onComplete={onComplete}
             aria-invalid={fieldState.invalid}
             aria-describedby={fieldState.invalid ? errorId : undefined}
-            containerClassName="w-full"
+            containerClassName="justify-center"
           >
-            <InputOTPGroup className="w-full gap-2 sm:gap-3">
+            <InputOTPGroup className="gap-2">
               {SLOT_INDEXES.map((index) => (
                 <InputOTPSlot
                   key={index}
                   index={index}
                   aria-invalid={fieldState.invalid}
-                  className="h-12 flex-1 rounded-md border text-lg font-medium text-foreground duration-300 ease-in-out first:rounded-md last:rounded-md sm:h-14 data-[active=true]:border-brand data-[active=true]:ring-0 data-[active=true]:aria-invalid:ring-0"
+                  className="size-11 rounded-md border text-base font-medium text-foreground first:rounded-md last:rounded-md"
                 />
               ))}
             </InputOTPGroup>

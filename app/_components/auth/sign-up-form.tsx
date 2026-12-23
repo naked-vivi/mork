@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { AuthCheckbox } from "@/app/_components/auth/auth-checkbox";
 import { AuthField } from "@/app/_components/auth/auth-field";
 import { AuthSubmitButton } from "@/app/_components/auth/auth-submit-button";
@@ -15,21 +15,23 @@ import { authClient } from "@/app/_lib/auth-client";
 import { authErrorMessage } from "@/app/_lib/auth-errors";
 import { authStepHref } from "@/app/_lib/redirect";
 import { fullName, signUpSchema } from "@/app/_lib/schemas/auth";
+import { notifyError } from "@/app/_lib/notify";
 
 const LEGAL_LINK = "font-medium text-foreground underline underline-offset-2 hover:text-foreground/70";
 
-export function SignUpForm({ redirectTo, onError }: { redirectTo: string; onError: (message: string | null) => void }) {
+export function SignUpForm({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const form = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { firstName: "", lastName: "", email: "", password: "", confirmPassword: "", acceptTerms: false },
   });
 
+  const accepted = useWatch({ control: form.control, name: "acceptTerms" });
+
   const submit = form.handleSubmit(async ({ firstName, lastName, email, password }) => {
-    onError(null);
     const { error } = await authClient.signUp.email({ name: fullName(firstName, lastName), email, password });
     if (error) {
-      onError(authErrorMessage(error));
+      notifyError(authErrorMessage(error));
       return;
     }
     router.push(authStepHref(AUTH.verifyEmailPath, email, redirectTo));
@@ -58,7 +60,7 @@ export function SignUpForm({ redirectTo, onError }: { redirectTo: string; onErro
           </AuthCheckbox>
         </div>
       </FieldGroup>
-      <AuthSubmitButton label={AUTH_MODES.signUp.submit} pendingLabel={AUTH_MODES.signUp.submitting} pending={form.formState.isSubmitting} />
+      <AuthSubmitButton label={AUTH_MODES.signUp.submit} pendingLabel={AUTH_MODES.signUp.submitting} pending={form.formState.isSubmitting} disabled={!accepted} />
     </form>
   );
 }
