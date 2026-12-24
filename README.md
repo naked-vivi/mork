@@ -26,11 +26,11 @@ So I built a website she can open like any other page, and moved everything that
 
 1. **Working around the block:** the browser never calls Gemini or Claude. The app runs on a Cloudflare Worker pinned to Singapore, so a teacher in Myanmar gets AI voices with no VPN and nothing to install.
 2. **A studio for dialogues:** paste a conversation as `Name: line`, and Mork splits it into its speakers, up to eight. Each speaker gets a name, a voice and a note on how to deliver the lines, lines can be reordered, and the draft saves to your library.
-3. **A page for students:** every lesson gets its own public page with the script, how to say each line, what it means and a short word list. The [demo lesson](https://mork.vivianaein.dev/s/demo), a Thai conversation at a coffee shop, runs without a database.
+3. **A page for students:** a switch in the studio shares a lesson as a link students open with no account, with the script, how to say each line, what it means, a short word list and the audio. Turning the switch off closes the link, and shared lessons stay out of search engines. The [demo lesson](https://mork.vivianaein.dev/s/demo), a Thai conversation at a coffee shop, runs without a database.
 4. **Accounts done properly:** sign up with an email and a password, then confirm a 6 digit code sent by email. A forgotten password is reset the same way, with a code, a new password and a confirmation, and the messages never reveal which emails have an account.
 5. **A landing page with motion:** a blur in headline, a rotating card wheel, a dithered trail that follows the mouse, a case study told in plain words, and testimonials that only ever come from real, published quotes.
 6. **Audio in one click:** Gemini voices each line on its own, with the speaker's voice, a few lines at a time. The Worker joins the clips into one WAV file with the pause the teacher picked, records where every line starts, and saves it to R2. Lines that did not change are kept, so fixing one line only voices that line again.
-7. **Next:** sharing a lesson with students, drafting scripts with Claude, and a way to ask teachers for feedback.
+7. **Next:** playing any single line on the student page, drafting scripts with Claude, and a way to ask teachers for feedback.
 
 ## Architecture
 
@@ -110,8 +110,8 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 - Lesson defaults such as the language and showing how to say each line, plus light, dark and system themes
 
 **Students**
-- A public page for every lesson with the dialogue, how to say each line, what it means and a word list
-- An audio panel for the lesson recording
+- Share a lesson from the studio with one switch, then copy its link or open it; turn the switch off to close the link
+- A page for every shared lesson with the dialogue, how to say each line, what it means, a word list and the audio, kept out of search engines
 - No account needed to listen
 
 **Accounts**
