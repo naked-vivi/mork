@@ -73,3 +73,45 @@ type VoiceSetItem = {
   readonly name: string;
   readonly voices: readonly VoiceSetVoice[];
 };
+
+type LineTiming = {
+  readonly lineId: string;
+  readonly startMs: number;
+  readonly endMs: number;
+};
+
+type LessonAudio = {
+  readonly audioUrl: string | null;
+  readonly durationSeconds: number | null;
+};
+
+type SpeechRequest = {
+  readonly model: GeminiTtsModel;
+  readonly language: string;
+  readonly voice: string;
+  readonly style: string;
+  readonly text: string;
+};
+
+type LineSpeechRequest = {
+  readonly lineId: string;
+  readonly lineNumber: number;
+  readonly speech: SpeechRequest;
+};
+
+type GenerationPlan = {
+  readonly jobId: string;
+  readonly total: number;
+  readonly pendingLineIds: readonly string[];
+};
+
+type GeneratedAudio = {
+  readonly audioUrl: string;
+  readonly durationSeconds: number;
+};
+
+type AudioGenerationProgress = {
+  readonly phase: "idle" | "saving" | "voicing" | "joining";
+  readonly done: number;
+  readonly total: number;
+};

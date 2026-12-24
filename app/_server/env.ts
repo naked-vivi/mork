@@ -19,6 +19,10 @@ const storageEnvSchema = z.object({
   R2_PUBLIC_BASE_URL: z.url(),
 });
 
+const geminiEnvSchema = z.object({
+  GEMINI_API_KEY: z.string().min(1),
+});
+
 const socialEnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
@@ -45,6 +49,7 @@ const readEnv = <T extends z.ZodType>(schema: T, area: string): z.infer<T> => {
 export const getDatabaseEnv = () => readEnv(databaseEnvSchema, "database");
 export const getAuthEnv = () => readEnv(authEnvSchema, "auth");
 export const getStorageEnv = () => readEnv(storageEnvSchema, "storage");
+export const getGeminiEnv = () => readEnv(geminiEnvSchema, "Gemini");
 export const getQuotaEnv = () => readEnv(quotaEnvSchema, "quota");
 export const getEmailEnv = () => readEnv(emailEnvSchema, "email");
 export const isEmailConfigured = () => emailEnvSchema.safeParse(process.env).success;

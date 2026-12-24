@@ -1,6 +1,7 @@
 import "server-only";
-import { DeleteObjectsCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { AUDIO_CONTENT_TYPE, R2_DELETE_BATCH_SIZE } from "@/app/_constants/storage";
+import { DeleteObjectsCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { AUDIO_CONTENT_TYPE, PCM_CONTENT_TYPE, R2_DELETE_BATCH_SIZE } from "@/app/_constants/storage";
+import { chunk } from "@/app/_lib/array";
 import { publicObjectUrl } from "@/app/_lib/storage-keys";
 import { getStorageEnv } from "@/app/_server/env";
 
@@ -19,16 +20,35 @@ const createClient = () => {
   };
 };
 
-const chunk = <T,>(items: readonly T[], size: number): T[][] =>
-  Array.from({ length: Math.ceil(items.length / size) }, (_, index) => items.slice(index * size, index * size + size));
-
-export const uploadAudio = async (key: string, body: Uint8Array): Promise<Result<{ key: string; url: string }>> => {
+const putObject = async (key: string, body: Uint8Array, contentType: string): Promise<Result<{ key: string; url: string }>> => {
   const { s3, bucket, publicBaseUrl } = createClient();
   try {
-    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: AUDIO_CONTENT_TYPE }));
+    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }));
     return { ok: true, data: { key, url: publicObjectUrl(publicBaseUrl, key) } };
   } catch {
     return { ok: false, error: { code: "UPSTREAM_ERROR", message: "Could not save the audio file. Try again." } };
+  }
+};
+
+export const uploadAudio = (key: string, body: Uint8Array) => putObject(key, body, AUDIO_CONTENT_TYPE);
+
+export const uploadSegment = (key: string, pcm: Uint8Array) => putObject(key, pcm, PCM_CONTENT_TYPE);
+
+export const objectExists = async (key: string): Promise<boolean> => {
+  const { s3, bucket } = createClient();
+  return s3
+    .send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
+    .then(() => true)
+    .catch(() => false);
+};
+
+export const readObject = async (key: string): Promise<Uint8Array | null> => {
+  const { s3, bucket } = createClient();
+  try {
+    const response = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    return response.Body ? await response.Body.transformToByteArray() : null;
+  } catch {
+    return null;
   }
 };
 

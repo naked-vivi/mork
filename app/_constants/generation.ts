@@ -53,3 +53,48 @@ export const TTS_MODELS: readonly { id: GeminiTtsModel; label: string; note: str
 export const DEFAULT_TTS_MODEL: GeminiTtsModel = "gemini-3.8-flash-tts";
 
 export const DEFAULT_GLOBAL_STYLE = "speak slowly and clearly, natural, for language learners";
+
+export const LANGUAGES_NEEDING_FLASH = ["th", "my"] as const;
+
+export const GEMINI_API_VERSION = "v1beta";
+
+export const TTS_OUTPUT_MIME_TYPE = "audio/l16";
+
+export const TTS_LINES_PER_BATCH = 3;
+
+export const TTS_REQUEST_TIMEOUT_MS = 60_000;
+
+export const TTS_RETRY = {
+  attempts: 3,
+  baseDelayMs: 1_000,
+  retryableStatuses: [408, 429, 500, 502, 503, 504],
+} as const;
+
+export const GENERATION_JOB_MAX_AGE_MS = 30 * 60 * 1_000;
+
+export const SEGMENT_FINGERPRINT_LENGTH = 32;
+
+export const GENERATION_ERRORS = {
+  notFound: "That generation is no longer running. Start it again.",
+  expired: "This generation took too long and stopped. Start it again.",
+  modelLanguage: "Flash-Lite cannot speak Thai or Burmese. Switch the model to Flash.",
+  replaced: "Replaced by a newer generation.",
+  unvoicedLines: "Some lines are not voiced yet. Generate again to finish them.",
+  gemini: (lineNumber: number) => `Gemini could not voice line ${lineNumber}. Try again in a minute.`,
+  geminiLimit: "Gemini's usage limit for Mork is used up for now. Lines already voiced are kept. Try again later.",
+  storage: "Could not save the audio. Try again.",
+  connection: "Lost the connection while generating. Lines already voiced are kept, so generating again picks up where it stopped.",
+} as const;
+
+export const STUDIO_AUDIO = {
+  title: "Audio",
+  generate: "Generate audio",
+  regenerate: "Generate again",
+  saving: "Saving the script",
+  voicing: (done: number, total: number) => `Voicing lines ${done} of ${total}`,
+  joining: "Joining the lines",
+  note: "Uses one of today's generations. Lines you have not changed since the last audio are reused.",
+  latest: "Latest audio",
+  player: "Play the generated lesson audio",
+  done: "Audio is ready.",
+} as const;
