@@ -1,6 +1,6 @@
-import { TbDownload, TbVolume } from "react-icons/tb";
+import { TbVolume } from "react-icons/tb";
+import { AudioPlayer } from "@/app/_components/shared/audio-player";
 import { DotSeparated } from "@/app/_components/shared/dot-separated";
-import { Button } from "@/app/_components/ui/button";
 import { WaveformBars } from "@/app/_components/shared/waveform-bars";
 import { AUDIO_FORMAT_LABEL } from "@/app/_constants/generation";
 import { formatDuration } from "@/app/_lib/format";
@@ -23,15 +23,7 @@ export function LessonAudioPanel({ lesson }: LessonAudioPanelProps) {
       </div>
       <WaveformBars lines={lesson.lines} barsPerLine={8} className="overflow-hidden" />
       {lesson.audioUrl ? (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <audio controls preload="metadata" src={lesson.audioUrl} className="w-full" aria-label="Play the whole dialogue" />
-          <Button asChild variant="outline" size="sm">
-            <a href={lesson.audioUrl} download={`${lesson.slug}.wav`}>
-              <TbDownload data-icon="inline-start" />
-              WAV
-            </a>
-          </Button>
-        </div>
+        <AudioPlayer src={lesson.audioUrl} label="Play the whole dialogue" downloadName={`${lesson.slug}.wav`} />
       ) : (
         <p className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
           Audio for this lesson has not been generated yet. The script, romanization and vocabulary below are complete, so you can read along now.

@@ -4,7 +4,7 @@ import { PageHeader } from "@/app/_components/dashboard/page-header";
 import { ScriptEditor } from "@/app/_components/studio/script-editor";
 import { pluralize } from "@/app/_lib/format";
 import { joinNames } from "@/app/_lib/labels";
-import { getOwnedLesson } from "@/app/_server/lessons";
+import { getOwnedLesson, lessonAudioOf } from "@/app/_server/lessons";
 import { requireSession } from "@/app/_server/session";
 
 export const metadata: Metadata = { title: "Studio" };
@@ -17,7 +17,12 @@ export default async function LessonStudioPage({ params }: PageProps<"/studio/[i
   return (
     <>
       <PageHeader title={title} description={`${pluralize(lines.length, "line")} ${speakers.length > 1 ? "between" : "by"} ${joinNames(speakers.map((speaker) => speaker.name))}.`} />
-      <ScriptEditor lessonId={lesson.data.id} initialScript={{ title, language, speakers, lines }} />
+      <ScriptEditor
+        lessonId={lesson.data.id}
+        slug={lesson.data.slug}
+        initialScript={{ title, language, speakers, lines }}
+        initialAudio={lessonAudioOf(lesson.data)}
+      />
     </>
   );
 }

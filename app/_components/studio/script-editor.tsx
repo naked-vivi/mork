@@ -13,46 +13,75 @@ import { SpeakerCard } from "@/app/_components/studio/speaker-card";
 import { Button } from "@/app/_components/ui/button";
 import { Field, FieldLabel } from "@/app/_components/ui/field";
 import { Input } from "@/app/_components/ui/input";
-import { SCRIPT_LIMITS } from "@/app/_constants/generation";
+import { SCRIPT_LIMITS, STUDIO_AUDIO } from "@/app/_constants/generation";
 import { defaultSpeakerName } from "@/app/_constants/voices";
+import { useAudioGeneration } from "@/app/_hooks/use-audio-generation";
 import { pluralize } from "@/app/_lib/format";
 import { lessonScriptSchema } from "@/app/_lib/schemas/lesson";
 import { canAddSpeaker, canRemoveSpeaker, createEditorState, nextSpeaker, scriptEditorReducer, toLessonInput } from "@/app/_lib/script-editor";
 import { saveLessonAction } from "@/app/_server/actions/lesson-actions";
 import { notifySuccess } from "@/app/_lib/notify";
 
+const NO_AUDIO: LessonAudio = { audioUrl: null, durationSeconds: null };
+
 type ScriptEditorProps = {
   initialScript?: Partial<LessonScript>;
+  initialAudio?: LessonAudio;
   lessonId?: string;
+  slug?: string;
 };
 
-export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
+export function ScriptEditor({ initialScript, initialAudio = NO_AUDIO, lessonId, slug }: ScriptEditorProps) {
   const router = useRouter();
   const [state, dispatch] = useReducer(scriptEditorReducer, initialScript, createEditorState);
+  const [savedLessonId, setSavedLessonId] = useState(lessonId);
+  const [audio, setAudio] = useState(initialAudio);
   const [isPasting, setIsPasting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
+  const { progress, isGenerating, generate } = useAudioGeneration();
   const speakerName = (key: SpeakerKey) => state.speakers.find((speaker) => speaker.key === key)?.name || defaultSpeakerName(key);
   const upNext = nextSpeaker(state);
   const addLine = (speaker: SpeakerKey) => dispatch({ type: "addLine", id: crypto.randomUUID(), speaker });
 
-  const save = () => {
+  const persist = async (): Promise<string | null> => {
     const input = toLessonInput(state);
     const checked = lessonScriptSchema.safeParse(input);
     if (!checked.success) {
       setFormError(checked.error.issues[0]?.message ?? "Check the script before saving.");
-      return;
+      return null;
     }
     setFormError(null);
+    const result = await saveLessonAction(input, savedLessonId);
+    if (!result.ok) {
+      setFormError(result.error.message);
+      return null;
+    }
+    setSavedLessonId(result.data.id);
+    return result.data.id;
+  };
+
+  const save = () =>
     startSaving(async () => {
-      const result = await saveLessonAction(input, lessonId);
-      if (!result.ok) {
-        setFormError(result.error.message);
-        return;
-      }
+      const id = await persist();
+      if (!id) return;
       notifySuccess("Draft saved.");
-      if (!lessonId) router.replace(`/studio/${result.data.id}`);
+      if (!lessonId) router.replace(`/studio/${id}`);
     });
+
+  const generateAudio = async () => {
+    setFormError(null);
+    const result = await generate({ save: persist, model: state.model, pauseMs: state.pauseMs });
+    if (!result) return;
+    if (!result.ok) {
+      setFormError(result.error.message);
+      router.refresh();
+      return;
+    }
+    setAudio({ audioUrl: result.data.audioUrl, durationSeconds: result.data.durationSeconds });
+    notifySuccess(STUDIO_AUDIO.done);
+    if (lessonId) router.refresh();
+    else router.replace(`/studio/${result.data.lessonId}`);
   };
 
   return (
@@ -127,9 +156,19 @@ export function ScriptEditor({ initialScript, lessonId }: ScriptEditorProps) {
           <TbUserPlus data-icon="inline-start" />
           {canAddSpeaker(state.speakers) ? "Add speaker" : `Up to ${SCRIPT_LIMITS.maxSpeakers} speakers`}
         </Button>
-        <AudioSettingsPanel model={state.model} pauseMs={state.pauseMs} language={state.language} dispatch={dispatch} />
+        <AudioSettingsPanel
+          model={state.model}
+          pauseMs={state.pauseMs}
+          language={state.language}
+          audio={audio}
+          downloadName={`${slug ?? "lesson"}.wav`}
+          progress={progress}
+          canGenerate={state.lines.length > 0 && !isSaving}
+          onGenerate={() => void generateAudio()}
+          dispatch={dispatch}
+        />
         <FormAlert message={formError} />
-        <Button type="button" variant="brand" onClick={save} disabled={isSaving}>
+        <Button type="button" variant="brand" onClick={save} disabled={isSaving || isGenerating}>
           {isSaving ? <TbLoader2 data-icon="inline-start" className="animate-spin" /> : <TbDeviceFloppy data-icon="inline-start" />}
           {isSaving ? "Saving" : "Save draft"}
         </Button>

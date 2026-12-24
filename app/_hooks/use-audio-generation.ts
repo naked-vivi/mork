@@ -1,0 +1,59 @@
+"use client";
+
+import { useState } from "react";
+import { GENERATION_ERRORS, TTS_LINES_PER_BATCH } from "@/app/_constants/generation";
+import { chunk } from "@/app/_lib/array";
+import { finishGenerationAction, startGenerationAction, voiceLinesAction } from "@/app/_server/actions/generation-actions";
+
+const IDLE: AudioGenerationProgress = { phase: "idle", done: 0, total: 0 };
+
+type GenerateOptions = {
+  readonly save: () => Promise<string | null>;
+  readonly model: GeminiTtsModel;
+  readonly pauseMs: number;
+};
+
+export const useAudioGeneration = () => {
+  const [progress, setProgress] = useState<AudioGenerationProgress>(IDLE);
+
+  const voiceAll = async (jobId: string, pendingLineIds: readonly string[], total: number): Promise<Result<number>> =>
+    chunk(pendingLineIds, TTS_LINES_PER_BATCH).reduce<Promise<Result<number>>>(
+      async (previous, lineIds) => {
+        const sofar = await previous;
+        if (!sofar.ok) return sofar;
+        const step = await voiceLinesAction({ jobId, lineIds });
+        if (!step.ok) return step;
+        const done = sofar.data + lineIds.length;
+        setProgress({ phase: "voicing", done, total });
+        return { ok: true, data: done };
+      },
+      Promise.resolve({ ok: true, data: total - pendingLineIds.length }),
+    );
+
+  const run = async ({ save, model, pauseMs }: GenerateOptions): Promise<Result<GeneratedAudio & { lessonId: string }> | null> => {
+    setProgress({ phase: "saving", done: 0, total: 0 });
+    const lessonId = await save();
+    if (!lessonId) return null;
+    const plan = await startGenerationAction({ lessonId, model, pauseMs });
+    if (!plan.ok) return plan;
+    const { jobId, pendingLineIds, total } = plan.data;
+    setProgress({ phase: "voicing", done: total - pendingLineIds.length, total });
+    const voiced = await voiceAll(jobId, pendingLineIds, total);
+    if (!voiced.ok) return voiced;
+    setProgress({ phase: "joining", done: total, total });
+    const audio = await finishGenerationAction({ jobId, pauseMs });
+    return audio.ok ? { ok: true, data: { ...audio.data, lessonId } } : audio;
+  };
+
+  const generate = async (options: GenerateOptions): Promise<Result<GeneratedAudio & { lessonId: string }> | null> => {
+    try {
+      return await run(options);
+    } catch {
+      return { ok: false, error: { code: "UPSTREAM_ERROR", message: GENERATION_ERRORS.connection } };
+    } finally {
+      setProgress(IDLE);
+    }
+  };
+
+  return { progress, isGenerating: progress.phase !== "idle", generate };
+};
