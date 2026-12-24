@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { lessonKeyPrefix } from "@/app/_lib/storage-keys";
-import { lessonScriptSchema, lineTimingsSchema, scriptLineSchema, speakersSchema } from "@/app/_lib/schemas/lesson";
+import { lessonScriptSchema, lessonSharingSchema, lineTimingsSchema, scriptLineSchema, speakersSchema } from "@/app/_lib/schemas/lesson";
 import { createLessonSlug } from "@/app/_lib/slug";
 import { getDb } from "@/app/_server/db";
 import { audioUrlFor, deleteObjects, listKeysWithPrefix } from "@/app/_server/storage";
@@ -28,6 +28,7 @@ export const listLessons = async (userId: string, query: string): Promise<readon
       language: true,
       lines: true,
       durationSeconds: true,
+      isPublic: true,
       updatedAt: true,
       generationJobs: { orderBy: { createdAt: "desc" }, take: 1, select: { status: true } },
     },
@@ -39,6 +40,7 @@ export const listLessons = async (userId: string, query: string): Promise<readon
     lineCount: Array.isArray(lesson.lines) ? lesson.lines.length : 0,
     durationSeconds: lesson.durationSeconds,
     status: lesson.generationJobs[0]?.status ?? null,
+    isPublic: lesson.isPublic,
     updatedAt: lesson.updatedAt,
   }));
 };
@@ -117,6 +119,13 @@ export const saveLessonDraft = async (userId: string, input: LessonScriptInput, 
   const slug = createLessonSlug(parsed.data.title, crypto.randomUUID().slice(0, SLUG_SUFFIX_LENGTH));
   const lesson = await db.lesson.create({ data: { ...data, userId, slug }, select: { id: true } });
   return { ok: true, data: { id: lesson.id } };
+};
+
+export const setLessonSharing = async (userId: string, input: LessonSharingInput): Promise<Result<{ isPublic: boolean }>> => {
+  const parsed = lessonSharingSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: { code: "BAD_INPUT", message: "Check the sharing request." } };
+  const { count } = await getDb().lesson.updateMany({ where: { id: parsed.data.lessonId, userId }, data: { isPublic: parsed.data.isPublic } });
+  return count === 1 ? { ok: true, data: { isPublic: parsed.data.isPublic } } : notFound;
 };
 
 export const deleteLesson = async (userId: string, lessonId: string): Promise<Result<{ audioRemoved: boolean }>> => {

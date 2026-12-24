@@ -53,6 +53,7 @@ type LessonListItem = {
   readonly lineCount: number;
   readonly durationSeconds: number | null;
   readonly status: GenerationJobStatus | null;
+  readonly isPublic: boolean;
   readonly updatedAt: Date;
 };
 

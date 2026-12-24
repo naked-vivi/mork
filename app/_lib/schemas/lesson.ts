@@ -73,6 +73,11 @@ export const lineTimingsSchema = z.array(
   z.object({ lineId: z.string().min(1), startMs: z.number().int().nonnegative(), endMs: z.number().int().nonnegative() }),
 );
 
+export const lessonSharingSchema = z.object({
+  lessonId: z.string().min(1),
+  isPublic: z.boolean(),
+});
+
 export const userSettingsSchema = z.object({
   defaultLanguage: z.enum(languageCodes),
   showRomanization: z.boolean(),
