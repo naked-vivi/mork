@@ -88,7 +88,7 @@ Test: none yet.
 - Focus is the same everywhere and lives in the root ui components (`input`, `textarea`, `input-group`, `select`, `input-otp`, `checkbox`, `switch`): a thin `brand` border, no ring, `duration-300 ease-in-out`; an invalid field keeps its red border even when focused, and an open select keeps the `brand` border. Never add a focus ring or a per page focus override to a field.
 - Studio state changes only through `scriptEditorReducer`; IDs come from `crypto.randomUUID()` in event handlers. A lesson has 1 to 8 speakers keyed `A` to `H` (`SPEAKER_KEYS`), each with a color token (`--speaker-a` to `--speaker-h`, `SPEAKER_COLOR_CLASS`). The paste parser (`parse-dialogue.ts`) accepts `Name: text` and makes one speaker per name, up to the limit; a speaker can only be removed once no line uses it. Never write copy that implies a dialogue has exactly two speakers (no "two voices"); the tagline is "One teacher, a full cast". Saved voice sets (`VoiceSet`, a JSON list of voices) replace the old two-voice pairs.
 - Saves go through server actions in `app/_server/actions`, which return `Result`; show a toast on success and `FormAlert` on errors. Unbuilt features stay visible but disabled with one honest line.
-- `/s/[slug]` is the public student page; `demo` is served from `DEMO_LESSON` without a database.
+- `/s/[slug]` is the public student page; `demo` is served from `DEMO_LESSON` without a database. A saved lesson is shared from the Share popover in the studio header (`ShareLessonButton`, `setLessonSharingAction` sets `isPublic`, copy in `SHARE_LESSON`); an unshared slug is a 404, and every shared lesson except the demo is unlisted with `SEO.noIndex`.
 
 ## Server layer (`app/_server`)
 
