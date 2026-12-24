@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GENERATION_JOB_STATUSES, PAUSE_MS, SCRIPT_LIMITS, TTS_MODELS } from "@/app/_constants/generation";
+import { GENERATION_JOB_STATUSES, PAUSE_MS, SCRIPT_LIMITS, TTS_LINES_PER_BATCH, TTS_MODELS } from "@/app/_constants/generation";
 import { LESSON_LANGUAGES } from "@/app/_constants/languages";
 import { GEMINI_VOICES, SPEAKER_KEYS } from "@/app/_constants/voices";
 
@@ -49,11 +49,29 @@ export const voiceSetVoicesSchema = z
 
 export const generationJobStatusSchema = z.enum(GENERATION_JOB_STATUSES);
 
+export const ttsModelSchema = z.enum(modelIds);
+
+const pauseMsSchema = z.number().int().min(PAUSE_MS.min).max(PAUSE_MS.max);
+
 export const generationRequestSchema = z.object({
   lessonId: z.string().min(1),
-  model: z.enum(modelIds),
-  pauseMs: z.number().int().min(PAUSE_MS.min).max(PAUSE_MS.max),
+  model: ttsModelSchema,
+  pauseMs: pauseMsSchema,
 });
+
+export const voiceLinesSchema = z.object({
+  jobId: z.string().min(1),
+  lineIds: z.array(z.string().min(1)).min(1).max(TTS_LINES_PER_BATCH),
+});
+
+export const finishGenerationSchema = z.object({
+  jobId: z.string().min(1),
+  pauseMs: pauseMsSchema,
+});
+
+export const lineTimingsSchema = z.array(
+  z.object({ lineId: z.string().min(1), startMs: z.number().int().nonnegative(), endMs: z.number().int().nonnegative() }),
+);
 
 export const userSettingsSchema = z.object({
   defaultLanguage: z.enum(languageCodes),

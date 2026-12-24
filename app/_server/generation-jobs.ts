@@ -38,3 +38,17 @@ export const getGenerationJob = async (userId: string, jobId: string) =>
     where: { id: jobId, userId },
     select: { id: true, status: true, error: true, audioKey: true, createdAt: true, finishedAt: true },
   });
+
+export const failUnfinishedJobs = async (userId: string, lessonId: string, error: string): Promise<number> => {
+  const { count } = await getDb().generationJob.updateMany({
+    where: { userId, lessonId, status: { in: statusesThatCanBecome("FAILED") } },
+    data: { status: "FAILED", finishedAt: new Date(), error },
+  });
+  return count;
+};
+
+export const getProcessingJob = async (userId: string, jobId: string) =>
+  getDb().generationJob.findFirst({
+    where: { id: jobId, userId, status: "PROCESSING" },
+    select: { id: true, lessonId: true, model: true, createdAt: true },
+  });

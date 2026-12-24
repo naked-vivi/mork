@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { lessonKeyPrefix } from "@/app/_lib/storage-keys";
-import { lessonScriptSchema, scriptLineSchema, speakersSchema } from "@/app/_lib/schemas/lesson";
+import { lessonScriptSchema, lineTimingsSchema, scriptLineSchema, speakersSchema } from "@/app/_lib/schemas/lesson";
 import { createLessonSlug } from "@/app/_lib/slug";
 import { getDb } from "@/app/_server/db";
 import { audioUrlFor, deleteObjects, listKeysWithPrefix } from "@/app/_server/storage";
@@ -43,15 +43,49 @@ export const listLessons = async (userId: string, query: string): Promise<readon
   }));
 };
 
-export const getOwnedLesson = async (userId: string, lessonId: string): Promise<Result<LessonScript & { id: string; slug: string; isPublic: boolean }>> => {
+type OwnedLesson = LessonScript & {
+  readonly id: string;
+  readonly slug: string;
+  readonly isPublic: boolean;
+  readonly audioKey: string | null;
+  readonly durationSeconds: number | null;
+};
+
+export const getOwnedLesson = async (userId: string, lessonId: string): Promise<Result<OwnedLesson>> => {
   const lesson = await getDb().lesson.findFirst({ where: { id: lessonId, userId } });
   if (!lesson) return notFound;
   const stored = storedScriptSchema.safeParse({ speakers: lesson.speakers, lines: lesson.lines, vocabulary: lesson.vocabulary });
   if (!stored.success) return { ok: false, error: { code: "BAD_INPUT", message: "This lesson's script could not be read." } };
   return {
     ok: true,
-    data: { id: lesson.id, slug: lesson.slug, isPublic: lesson.isPublic, title: lesson.title, language: lesson.language, ...stored.data },
+    data: {
+      id: lesson.id,
+      slug: lesson.slug,
+      isPublic: lesson.isPublic,
+      title: lesson.title,
+      language: lesson.language,
+      audioKey: lesson.audioKey,
+      durationSeconds: lesson.durationSeconds,
+      ...stored.data,
+    },
   };
+};
+
+export const lessonAudioOf = (lesson: Pick<OwnedLesson, "audioKey" | "durationSeconds">): LessonAudio => ({
+  audioUrl: lesson.audioKey ? audioUrlFor(lesson.audioKey) : null,
+  durationSeconds: lesson.durationSeconds,
+});
+
+export const saveLessonAudio = async (
+  userId: string,
+  lessonId: string,
+  audio: { readonly audioKey: string; readonly durationSeconds: number; readonly lineTimings: readonly LineTiming[] },
+): Promise<boolean> => {
+  const { count } = await getDb().lesson.updateMany({
+    where: { id: lessonId, userId },
+    data: { audioKey: audio.audioKey, durationSeconds: audio.durationSeconds, lineTimings: lineTimingsSchema.parse(audio.lineTimings) },
+  });
+  return count === 1;
 };
 
 export const getPublicLesson = async (slug: string): Promise<PublicLesson | null> => {
@@ -94,8 +128,7 @@ export const deleteLesson = async (userId: string, lessonId: string): Promise<Re
   if (!lesson) return notFound;
   const storedKeys = [lesson.audioKey, ...lesson.generationJobs.map((job) => job.audioKey)].filter((key): key is string => Boolean(key));
   await db.lesson.delete({ where: { id: lesson.id } });
-  if (storedKeys.length === 0) return { ok: true, data: { audioRemoved: true } };
   const orphanKeys = await listKeysWithPrefix(lessonKeyPrefix(userId, lesson.id)).catch(() => []);
-  const removal = await deleteObjects([...new Set([...storedKeys, ...orphanKeys])]);
+  const removal = await deleteObjects([...new Set([...storedKeys, ...orphanKeys])]).catch(() => ({ ok: false }));
   return { ok: true, data: { audioRemoved: removal.ok } };
 };
