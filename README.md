@@ -29,7 +29,8 @@ So I built a website she can open like any other page, and moved everything that
 3. **A page for students:** every lesson gets its own public page with the script, how to say each line, what it means and a short word list. The [demo lesson](https://mork.vivianaein.dev/s/demo), a Thai conversation at a coffee shop, runs without a database.
 4. **Accounts done properly:** sign up with an email and a password, then confirm a 6 digit code sent by email. A forgotten password is reset the same way, with a code, a new password and a confirmation, and the messages never reveal which emails have an account.
 5. **A landing page with motion:** a blur in headline, a rotating card wheel, a dithered trail that follows the mouse, a case study told in plain words, and testimonials that only ever come from real, published quotes.
-6. **Next:** generating each line with Gemini, joining the clips into one WAV file inside the Worker, drafting scripts with Claude, and a way to ask teachers for feedback.
+6. **Audio in one click:** Gemini voices each line on its own, with the speaker's voice, a few lines at a time. The Worker joins the clips into one WAV file with the pause the teacher picked, records where every line starts, and saves it to R2. Lines that did not change are kept, so fixing one line only voices that line again.
+7. **Next:** sharing a lesson with students, drafting scripts with Claude, and a way to ask teachers for feedback.
 
 ## Architecture
 
@@ -95,6 +96,7 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 - Add or remove speakers as the scene changes; a speaker can be removed once their lines are moved or deleted
 - A name, a voice and a delivery note for each speaker, like "friendly, slow and clear", with lines you can reorder or remove
 - A pause setting between lines, and a draft that saves to your library
+- Generate audio with progress line by line, then play or download the WAV; generating again only voices the lines you changed
 - Any language Gemini speech supports, with Thai and Burmese in mind
 
 **Your library**
@@ -133,7 +135,7 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 - [Better Auth](https://www.better-auth.com) for email and password accounts, email codes and Google or Facebook sign in
 - [Prisma](https://www.prisma.io) 7 on [Neon](https://neon.tech) Postgres
 - [Cloudflare R2](https://developers.cloudflare.com/r2) for lesson audio
-- [Gemini](https://ai.google.dev) speech for generation and [Claude](https://www.anthropic.com/claude) for drafting, next to be wired in and called only from the server
+- [Gemini](https://ai.google.dev) speech (`gemini-3.8-flash-tts`) for generation, called only from the server; [Claude](https://www.anthropic.com/claude) for drafting is next
 - [Resend](https://resend.com) for the code emails
 - [Tailwind CSS](https://tailwindcss.com) 4 with [shadcn/ui](https://ui.shadcn.com) on [Radix UI](https://www.radix-ui.com)
 - [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.dev) for forms and validation
