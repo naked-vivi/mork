@@ -1,0 +1,18 @@
+export const SHARE_LESSON = {
+  trigger: "Share",
+  triggerShared: "Shared",
+  title: "Students",
+  switchLabel: "Share with students",
+  off: "Turn this on to get a link students can open without an account.",
+  on: "Anyone with this link can read the script and play the audio.",
+  onNoAudio: "Anyone with this link can read the script. Generate audio so they can listen too.",
+  linkLabel: "Student link",
+  copy: "Copy student link",
+  copied: "Link copied.",
+  copyFailed: "Could not copy the link. Select it and copy it yourself.",
+  open: "Open the student page",
+  sharedToast: "Students can open this lesson now.",
+  unsharedToast: "The student link is turned off.",
+  libraryBadge: "Shared",
+  pageDescription: (language: string) => `A ${language} dialogue lesson made with mork, with the script, how to say each line and what it means.`,
+} as const;

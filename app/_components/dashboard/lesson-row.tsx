@@ -3,6 +3,7 @@ import { DeleteLessonButton } from "@/app/_components/dashboard/delete-lesson-bu
 import { JobStatusBadge } from "@/app/_components/dashboard/job-status-badge";
 import { DotSeparated } from "@/app/_components/shared/dot-separated";
 import { DotText } from "@/app/_components/shared/dot-text";
+import { SHARE_LESSON } from "@/app/_constants/sharing";
 import { formatDuration, formatShortDate, pluralize } from "@/app/_lib/format";
 import { languageLabel } from "@/app/_lib/labels";
 
@@ -21,6 +22,7 @@ export function LessonRow({ lesson }: { lesson: LessonListItem }) {
             <span key="duration" className="font-mono">
               {lesson.durationSeconds === null ? "No audio yet" : formatDuration(lesson.durationSeconds)}
             </span>,
+            ...(lesson.isPublic ? [SHARE_LESSON.libraryBadge] : []),
           ]}
         />
       </div>
