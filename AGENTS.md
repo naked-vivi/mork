@@ -8,7 +8,7 @@ Mork turns a written dialogue (1 to 8 speakers, `SCRIPT_LIMITS.maxSpeakers`) int
 - **Framework**: Next.js 16.5 App Router on Cloudflare Workers via `@opennextjs/cloudflare`. OpenNext is a deliberate choice over vinext; do not migrate unless asked.
 - **UI**: Tailwind CSS 4, shadcn/ui (`radix-nova`, Radix), react-icons (Tabler `react-icons/tb` everywhere, `react-icons/vsc` only for the password eye; no lucide), next-themes, Motion (`motion/react`), Lenis, Paper Shaders (`@paper-design/shaders-react`); fonts Geist, Geist Mono, Noto Sans Thai, Noto Sans Myanmar
 - **Data**: Neon Postgres through Prisma 7.10.1 (pinned), Better Auth 1.7.31 (email and password), Cloudflare R2 through `@aws-sdk/client-s3`, Zod 4
-- **AI, server only**: Gemini TTS (`@google/genai`) and Claude (`@anthropic-ai/sdk`), added when generation is built
+- **AI, server only**: Gemini TTS (`@google/genai`, Interactions API on `v1beta`); Claude (`@anthropic-ai/sdk`) is added when drafting is built
 - **Package manager**: bun
 
 ## Build approach
@@ -38,7 +38,8 @@ Test: none yet.
 - Gemini is blocked in Myanmar, so the browser never calls Gemini or Claude. `wrangler.jsonc` pins `placement.region` to `gcp:asia-southeast1`; keep it and confirm a request from Myanmar works after deploys.
 - Workers Free allows 10 ms CPU per request. Password hashing (scrypt) and audio stitching exceed that, so production needs Workers Paid.
 - Workers forbid I/O reuse across requests: the Prisma client and Better Auth instance are created per request (`getDb()`, `getAuth()` behind React `cache`), never at module scope.
-- One Gemini request holds at most 2 prebuilt voices, so generation must split a lesson (per line or per pair of speakers) to support up to 8 speakers; Thai and Burmese need `gemini-3.8-flash-tts`.
+- One Gemini request holds at most 2 prebuilt voices and returns no timestamps, so Mork voices every line in its own request; Thai and Burmese need `gemini-3.8-flash-tts`. The free Gemini tier allows only 10 TTS requests a day, so production needs a paid key.
+- OpenNext copies `.env.local` into the Worker build as fallbacks behind Cloudflare secrets, so a value missing from Cloudflare can still work from this machine and break from any other. Put every production value in Cloudflare with `wrangler secret put`.
 - `next.config.ts` keeps build only packages (Prisma CLI and dev server, pglite, wrangler, workerd) out of file tracing. Without it OpenNext bundles every traced `.wasm` and the Worker grows from about 15 MiB to 58 MiB (limit 64 MiB). Add any new build only package there and check `wrangler deploy --dry-run` after dependency changes.
 - OpenNext marks Node.js `proxy.ts` as experimental. Keep it a cookie presence check only.
 - `wrangler.jsonc` keeps `keep_names: false`: with it on, esbuild wraps functions in `__name`, and next-themes' inline theme script then throws `__name is not defined` in every browser. The live domain `mork.vivianaein.dev` is a `custom_domain` route there.
@@ -96,7 +97,8 @@ Test: none yet.
 - Parse every boundary input (actions, stored JSON columns, env) with the schemas in `app/_lib/schemas`. Expected failures return `Result` with `{ code, message }`; only misconfiguration throws. Every query filters by the session `userId`.
 - Generation jobs move only along `GENERATION_JOB_TRANSITIONS`, enforced with a conditional `updateMany`. The daily cap counts non failed jobs since 00:00 Asia/Bangkok (`DAILY_GENERATION_LIMIT`, default 20).
 - R2 keys come from `storage-keys.ts`. Deleting a lesson deletes the row first, then every stored key and anything left under the lesson prefix.
-- AI (next to build): Gemini and Claude only from here; stitch with `stitchWav` in `app/_lib/wav.ts` (24 kHz mono 16 bit PCM, one 44 byte header, no ffmpeg); retry 429 and 5xx with backoff, 2 to 3 requests in parallel; Claude output must pass `lessonScriptSchema`.
+- Audio generation (`generation.ts`, actions in `generation-actions.ts`, driven by `useAudioGeneration`): Generate saves the script, then `startGeneration` checks the quota, fails older unfinished jobs of that lesson, moves a new job to `PROCESSING` and returns the lines with no stored clip; `voiceLines` voices up to `TTS_LINES_PER_BATCH` lines in parallel per call (the client runs server actions one at a time, so parallelism lives on the server); `finishGeneration` stitches every clip with `stitchWav` (24 kHz mono 16 bit PCM, one 44 byte header, no ffmpeg), uploads `<jobId>.wav`, completes the job, saves `audioKey`, `durationSeconds` and `lineTimings`, then deletes the old WAV and unused clips. Clips live at `segments/<fingerprint>.pcm` under the lesson prefix, where the fingerprint hashes model, language, voice, style and text, so unchanged lines are reused. A job older than `GENERATION_JOB_MAX_AGE_MS` stops. Gemini calls go through `gemini.ts` only (raw `audio/l16`, `store: false`, SDK retries off, own backoff on 408, 429 and 5xx); a 429 shows the usage limit message.
+- Claude (next to build): only from here; output must pass `lessonScriptSchema`.
 
 ## Architecture diagram
 
