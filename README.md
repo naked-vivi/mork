@@ -30,7 +30,8 @@ So I built a website she can open like any other page, and moved everything that
 4. **Accounts done properly:** sign up with an email and a password, then confirm a 6 digit code sent by email. A forgotten password is reset the same way, with a code, a new password and a confirmation, and the messages never reveal which emails have an account.
 5. **A landing page with motion:** a blur in headline, a rotating card wheel, a dithered trail that follows the mouse, a case study told in plain words, and testimonials that only ever come from real, published quotes.
 6. **Audio in one click, on the free Gemini tier:** Gemini can hold two voices in one request, so Mork voices each pair of speakers together and a two person dialogue costs a single request. The Worker finds the pauses in that audio, using each line's length to tell a break between lines from a pause inside one, cuts it back into lines, joins them with the pause the teacher picked, records where every line starts, and saves the WAV to R2. Parts that did not change are kept, so fixing one line only voices its pair again.
-7. **Next:** drafting scripts with Claude, and a way to ask teachers for feedback.
+7. **Drafting with Claude:** describe a scene, pick the level, the number of speakers, the length and the language for translations, and Claude writes the dialogue with how to say each line, what it means, a summary and a word list. For a dialogue the teacher wrote, Fill in what's missing adds only the romanization and translations that are empty. Replies come back as JSON that must match a schema, and each teacher gets 20 drafts a day.
+8. **Next:** a way to ask teachers for feedback.
 
 ## Architecture
 
@@ -96,6 +97,8 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 - Add or remove speakers as the scene changes; a speaker can be removed once their lines are moved or deleted
 - A name, a voice and a delivery note for each speaker, like "friendly, slow and clear", with lines you can reorder or remove
 - A pause setting between lines, and a draft that saves to your library
+- Draft a dialogue with Claude from a topic and level, or fill in the romanization, translations, summary and word list your own dialogue is missing
+- Edit the level, summary and word list students see
 - Generate audio in one request for a one or two person dialogue, two for three or four, then play or download the WAV; generating again only voices the pair whose lines changed
 - Any language Gemini speech supports, with Thai and Burmese in mind
 
@@ -136,7 +139,7 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 - [Better Auth](https://www.better-auth.com) for email and password accounts, email codes and Google or Facebook sign in
 - [Prisma](https://www.prisma.io) 7 on [Neon](https://neon.tech) Postgres
 - [Cloudflare R2](https://developers.cloudflare.com/r2) for lesson audio
-- [Gemini](https://ai.google.dev) speech (`gemini-3.8-flash-tts`) for generation, called only from the server; [Claude](https://www.anthropic.com/claude) for drafting is next
+- [Gemini](https://ai.google.dev) speech (`gemini-3.8-flash-tts`) for generation, called only from the server; [Claude](https://www.anthropic.com/claude) (`claude-opus-5-6`, structured outputs) for drafting, also server only
 - [Resend](https://resend.com) for the code emails
 - [Tailwind CSS](https://tailwindcss.com) 4 with [shadcn/ui](https://ui.shadcn.com) on [Radix UI](https://www.radix-ui.com)
 - [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.dev) for forms and validation
