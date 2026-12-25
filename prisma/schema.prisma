@@ -23,6 +23,7 @@ model User {
   generationJobs GenerationJob[]
   voices         Voice[]
   voiceSets      VoiceSet[]
+  draftRequests  DraftRequest[]
   settings       UserSettings?
 
   @@unique([email])
@@ -125,6 +126,17 @@ model GenerationJob {
   @@index([userId, createdAt])
   @@index([lessonId])
   @@map("generation_job")
+}
+
+model DraftRequest {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("draft_request")
 }
 
 model Voice {
