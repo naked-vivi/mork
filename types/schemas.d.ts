@@ -12,3 +12,4 @@ type LessonSharingInput = import("zod").infer<typeof import("@/app/_lib/schemas/
 type FinishGenerationInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").finishGenerationSchema>;
 type DraftRequestInput = import("zod").infer<typeof import("@/app/_lib/schemas/drafting").draftRequestSchema>;
 type FillRequestInput = import("zod").infer<typeof import("@/app/_lib/schemas/drafting").fillRequestSchema>;
+type FeedbackInput = import("zod").infer<typeof import("@/app/_lib/schemas/feedback").feedbackSchema>;

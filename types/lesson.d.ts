@@ -165,3 +165,9 @@ type DraftQuota = {
   readonly remaining: number;
   readonly limit: number;
 };
+
+type FeedbackStatus = "pending" | "published";
+
+type OwnFeedback = Omit<FeedbackInput, "consent"> & {
+  readonly status: FeedbackStatus;
+};
