@@ -26,11 +26,11 @@ So I built a website she can open like any other page, and moved everything that
 
 1. **Working around the block:** the browser never calls Gemini or Claude. The app runs on a Cloudflare Worker pinned to Singapore, so a teacher in Myanmar gets AI voices with no VPN and nothing to install.
 2. **A studio for dialogues:** paste a conversation as `Name: line`, and Mork splits it into its speakers, up to four. Each speaker gets a name, a voice and a note on how to deliver the lines, lines can be reordered, and the draft saves to your library.
-3. **A page for students:** a switch in the studio shares a lesson as a link students open with no account, with the script, how to say each line, what it means, a short word list and the audio. Turning the switch off closes the link, and shared lessons stay out of search engines. The [demo lesson](https://mork.vivianaein.dev/s/demo), a Thai conversation at a coffee shop, runs without a database.
+3. **A page for students:** a switch in the studio shares a lesson as a link students open with no account, with the script, how to say each line, what it means, a short word list and the audio. Turning the switch off closes the link, and shared lessons stay out of search engines. Students can tap any line to hear just that line, and the line being spoken lights up while the whole dialogue plays. The [demo lesson](https://mork.vivianaein.dev/s/demo), a Thai conversation at a coffee shop, runs without a database and has real audio to try it on.
 4. **Accounts done properly:** sign up with an email and a password, then confirm a 6 digit code sent by email. A forgotten password is reset the same way, with a code, a new password and a confirmation, and the messages never reveal which emails have an account.
 5. **A landing page with motion:** a blur in headline, a rotating card wheel, a dithered trail that follows the mouse, a case study told in plain words, and testimonials that only ever come from real, published quotes.
 6. **Audio in one click, on the free Gemini tier:** Gemini can hold two voices in one request, so Mork voices each pair of speakers together and a two person dialogue costs a single request. The Worker finds the pauses in that audio, using each line's length to tell a break between lines from a pause inside one, cuts it back into lines, joins them with the pause the teacher picked, records where every line starts, and saves the WAV to R2. Parts that did not change are kept, so fixing one line only voices its pair again.
-7. **Next:** playing any single line on the student page, drafting scripts with Claude, and a way to ask teachers for feedback.
+7. **Next:** drafting scripts with Claude, and a way to ask teachers for feedback.
 
 ## Architecture
 
@@ -112,6 +112,7 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 **Students**
 - Share a lesson from the studio with one switch, then copy its link or open it; turn the switch off to close the link
 - A page for every shared lesson with the dialogue, how to say each line, what it means, a word list and the audio, kept out of search engines
+- Tap a line to hear just that line, as many times as you like; while the whole dialogue plays, the current line is highlighted
 - No account needed to listen
 
 **Accounts**
