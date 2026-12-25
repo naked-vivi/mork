@@ -36,7 +36,7 @@ export const STEPS = {
     {
       icon: TbClipboardText,
       title: "Paste the dialogue",
-      description: "Write it line by line or paste it as Name: text, and Mork finds each speaker.",
+      description: "Write it line by line, paste it as Name: text, or let Claude draft one from a topic and level.",
     },
     {
       icon: TbWaveSine,
