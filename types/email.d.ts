@@ -35,7 +35,6 @@ type EmailLayoutInput = {
 };
 
 type FeedbackReviewRequest = {
-  readonly id: string;
   readonly email: string;
   readonly name: string;
   readonly role: string;

@@ -26,13 +26,13 @@ export const saveFeedback = async (user: { id: string; email: string }, input: F
   const fields = { rating, quote, name, role, lang };
   const db = getDb();
   const existed = Boolean(await db.testimonial.findUnique({ where: { userId: user.id }, select: { id: true } }));
-  const row = await db.testimonial.upsert({
+  await db.testimonial.upsert({
     where: { userId: user.id },
     create: { userId: user.id, ...fields, publishedAt: null },
     update: { ...fields, publishedAt: null },
     select: { id: true },
   });
-  runInBackground(sendFeedbackReviewEmail({ id: row.id, email: user.email, ...fields }));
+  runInBackground(sendFeedbackReviewEmail({ email: user.email, ...fields }));
   return { ok: true, data: { created: !existed } };
 };
 

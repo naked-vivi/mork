@@ -12,13 +12,12 @@ const emails: Readonly<Record<string, OutgoingEmail>> = {
   welcome: welcomeEmail(RECIPIENT, BASE_URL),
   "password-changed": passwordChangedEmail(RECIPIENT, BASE_URL),
   "feedback-review": feedbackReviewEmail("reviewer@example.com", {
-    id: "sample-row-id",
     email: RECIPIENT.email,
     name: RECIPIENT.name,
     role: "Sample role",
     quote: "Sample feedback text, used only to preview this email.",
     rating: 5,
-  }),
+  }, BASE_URL),
 };
 
 mkdirSync(OUTPUT, { recursive: true });

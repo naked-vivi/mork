@@ -59,6 +59,6 @@ export const FEEDBACK_REVIEW_EMAIL = {
   heading: "New feedback to review",
   from: (name: string, role: string, email: string) => `From ${name}, ${role} (${email}).`,
   rating: (stars: number) => `Rating: ${stars} out of 5.`,
-  howToPublish: "To put it on the website, set publishedAt on its row in the testimonial table. Until then it stays hidden.",
-  rowId: (id: string) => `Row id: ${id}`,
+  howToPublish: "It stays off the website until you publish it on the review page.",
+  button: { label: "Review feedback", path: "/review" },
 } as const;

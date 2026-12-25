@@ -87,11 +87,12 @@ export const passwordChangedEmail = ({ email, name }: EmailRecipient, baseUrl: s
     logoUrl: `${SITE.url}${EMAIL.logoPath}`,
   });
 
-export const feedbackReviewEmail = (to: string, feedback: FeedbackReviewRequest): OutgoingEmail =>
+export const feedbackReviewEmail = (to: string, feedback: FeedbackReviewRequest, baseUrl: string): OutgoingEmail =>
   render(to, {
     subject: FEEDBACK_REVIEW_EMAIL.subject(feedback.name),
     heading: FEEDBACK_REVIEW_EMAIL.heading,
     paragraphs: [feedback.quote, FEEDBACK_REVIEW_EMAIL.from(feedback.name, feedback.role, feedback.email), FEEDBACK_REVIEW_EMAIL.rating(feedback.rating)],
-    notes: [FEEDBACK_REVIEW_EMAIL.howToPublish, FEEDBACK_REVIEW_EMAIL.rowId(feedback.id)],
+    button: { label: FEEDBACK_REVIEW_EMAIL.button.label, href: `${baseUrl}${FEEDBACK_REVIEW_EMAIL.button.path}` },
+    notes: [FEEDBACK_REVIEW_EMAIL.howToPublish],
     logoUrl: `${SITE.url}${EMAIL.logoPath}`,
   });

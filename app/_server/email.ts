@@ -41,5 +41,5 @@ export const sendPasswordChangedEmail = (recipient: EmailRecipient): Promise<voi
 
 export const sendFeedbackReviewEmail = async (feedback: FeedbackReviewRequest): Promise<void> => {
   const reviewer = getFeedbackReviewEmail();
-  if (reviewer) await deliver(feedbackReviewEmail(reviewer, feedback), "");
+  if (reviewer) await deliver(feedbackReviewEmail(reviewer, feedback, baseUrl()), "");
 };
