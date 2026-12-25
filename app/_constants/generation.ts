@@ -64,6 +64,18 @@ export const TTS_LINES_PER_BATCH = 3;
 
 export const TTS_REQUEST_TIMEOUT_MS = 60_000;
 
+export const SPEECH_SPLIT = {
+  frameMs: 10,
+  silenceRatio: 0.03,
+  minSpeechLoudness: 200,
+  loudPercentile: 0.95,
+  minGapMs: 50,
+  gapScoreCapMs: 600,
+  distanceWeight: 1.5,
+  extraCharsPerLine: 4,
+  edgePaddingMs: 40,
+} as const;
+
 export const TTS_RETRY = {
   attempts: 3,
   baseDelayMs: 1_000,
