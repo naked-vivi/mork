@@ -10,6 +10,8 @@ export const lessonSegmentPrefix = (userId: string, lessonId: string) => `${less
 export const lessonSegmentKey = (userId: string, lessonId: string, fingerprint: string) =>
   `${lessonSegmentPrefix(userId, lessonId)}${fingerprint}.${SEGMENT_EXTENSION}`;
 
+export const demoAudioKey = (slug: string) => `${STORAGE_PREFIX.demo}/${slug}.wav`;
+
 export const voiceSampleKey = (userId: string, voiceId: string, extension: string) =>
   `${STORAGE_PREFIX.voices}/${userId}/${voiceId}.${extension}`;
 

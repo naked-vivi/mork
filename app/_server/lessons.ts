@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { lessonKeyPrefix } from "@/app/_lib/storage-keys";
+import { DEMO_LESSON } from "@/app/_constants/demo-lesson";
+import { demoAudioKey, lessonKeyPrefix } from "@/app/_lib/storage-keys";
 import { lessonScriptSchema, lessonSharingSchema, lineTimingsSchema, scriptLineSchema, speakersSchema } from "@/app/_lib/schemas/lesson";
 import { createLessonSlug } from "@/app/_lib/slug";
 import { getDb } from "@/app/_server/db";
@@ -89,6 +90,8 @@ export const saveLessonAudio = async (
   });
   return count === 1;
 };
+
+export const getDemoLesson = (): PublicLesson => ({ ...DEMO_LESSON, audioUrl: audioUrlFor(demoAudioKey(DEMO_LESSON.slug)) });
 
 export const getPublicLesson = async (slug: string): Promise<PublicLesson | null> => {
   const lesson = await getDb().lesson.findFirst({ where: { slug, isPublic: true } });

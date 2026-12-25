@@ -5,15 +5,15 @@ import { VocabularyList } from "@/app/_components/lesson/vocabulary-list";
 import { DotSeparated } from "@/app/_components/shared/dot-separated";
 import { DotText } from "@/app/_components/shared/dot-text";
 import { SpeakerDot } from "@/app/_components/shared/speaker-dot";
-import { DEMO_LESSON, DEMO_LESSON_SLUG } from "@/app/_constants/demo-lesson";
+import { DEMO_LESSON_SLUG } from "@/app/_constants/demo-lesson";
 import { SEO } from "@/app/_constants/seo";
 import { SHARE_LESSON } from "@/app/_constants/sharing";
 import { languageLabel } from "@/app/_lib/labels";
 import { studentLessonPath } from "@/app/_lib/lesson-links";
-import { getPublicLesson } from "@/app/_server/lessons";
+import { getDemoLesson, getPublicLesson } from "@/app/_server/lessons";
 
 const loadLesson = async (slug: string): Promise<PublicLesson | null> =>
-  slug === DEMO_LESSON_SLUG ? DEMO_LESSON : getPublicLesson(slug);
+  slug === DEMO_LESSON_SLUG ? getDemoLesson() : getPublicLesson(slug);
 
 export async function generateMetadata({ params }: PageProps<"/s/[slug]">): Promise<Metadata> {
   const { slug } = await params;

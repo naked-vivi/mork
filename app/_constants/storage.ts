@@ -1,6 +1,7 @@
 export const STORAGE_PREFIX = {
   lessons: "lessons",
   voices: "voices",
+  demo: "demo",
 } as const;
 
 export const AUDIO_CONTENT_TYPE = "audio/wav";
