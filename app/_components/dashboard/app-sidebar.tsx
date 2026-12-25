@@ -13,17 +13,25 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
 } from "@/app/_components/ui/sidebar";
-import { APP_NAV, APP_SIDEBAR } from "@/app/_constants/navigation";
+import { ADMIN_NAV, APP_NAV, APP_SIDEBAR } from "@/app/_constants/navigation";
+import { REVIEW_COPY } from "@/app/_constants/review";
 import { SITE } from "@/app/_constants/site";
 
 const isActivePath = (pathname: string, href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 
-export function AppSidebar({ user }: { user: { name: string; email: string } }) {
+type AppSidebarProps = {
+  user: { name: string; email: string };
+  admin: { pendingReviews: number } | null;
+};
+
+export function AppSidebar({ user, admin }: AppSidebarProps) {
   const pathname = usePathname();
+  const AdminIcon = ADMIN_NAV.icon;
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-16 justify-center border-b">
@@ -59,6 +67,29 @@ export function AppSidebar({ user }: { user: { name: string; email: string } }) 
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {admin ? (
+          <SidebarGroup>
+            <SidebarGroupLabel>{REVIEW_COPY.navGroup}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild tooltip={ADMIN_NAV.label} isActive={isActivePath(pathname, ADMIN_NAV.href)}>
+                    <Link href={ADMIN_NAV.href}>
+                      <AdminIcon />
+                      <span>{ADMIN_NAV.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                  {admin.pendingReviews > 0 ? (
+                    <SidebarMenuBadge className="top-1/2! right-2 -translate-y-1/2 bg-brand text-brand-foreground peer-hover/menu-button:text-brand-foreground peer-data-active/menu-button:text-brand-foreground">
+                      <span aria-hidden="true">{admin.pendingReviews}</span>
+                      <span className="sr-only">{REVIEW_COPY.pendingBadge(admin.pendingReviews)}</span>
+                    </SidebarMenuBadge>
+                  ) : null}
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : null}
       </SidebarContent>
       <SidebarFooter className="border-t">
         <SidebarMenu>
