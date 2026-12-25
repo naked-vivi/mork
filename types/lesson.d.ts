@@ -122,3 +122,46 @@ type AudioGenerationProgress = {
   readonly done: number;
   readonly total: number;
 };
+
+type LessonNotes = {
+  readonly level: string;
+  readonly summary: string;
+  readonly vocabulary: readonly VocabularyNote[];
+};
+
+type DraftSpeaker = {
+  readonly name: string;
+  readonly style: string;
+};
+
+type DraftLine = {
+  readonly speaker: number;
+  readonly text: string;
+  readonly romanization: string;
+  readonly translation: string;
+};
+
+type LessonDraft = LessonNotes & {
+  readonly title: string;
+  readonly speakers: readonly DraftSpeaker[];
+  readonly lines: readonly DraftLine[];
+};
+
+type LineNote = {
+  readonly lineId: string;
+  readonly romanization: string;
+  readonly translation: string;
+};
+
+type LineNotesFill = {
+  readonly notes: readonly LineNote[];
+  readonly summary: string;
+  readonly vocabulary: readonly VocabularyNote[];
+};
+
+type DraftKind = "draft" | "fill";
+
+type DraftQuota = {
+  readonly remaining: number;
+  readonly limit: number;
+};

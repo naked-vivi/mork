@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GENERATION_JOB_STATUSES, PAUSE_MS, SCRIPT_LIMITS, TTS_MODELS, TTS_REQUESTS_PER_BATCH } from "@/app/_constants/generation";
+import { DRAFT_LIMITS } from "@/app/_constants/drafting";
 import { LESSON_LANGUAGES } from "@/app/_constants/languages";
 import { GEMINI_VOICES, SPEAKER_KEYS } from "@/app/_constants/voices";
 
@@ -30,12 +31,23 @@ export const speakersSchema = z
   .max(SCRIPT_LIMITS.maxSpeakers, `Keep it to ${SCRIPT_LIMITS.maxSpeakers} speakers or fewer.`)
   .refine((speakers) => new Set(speakers.map((speaker) => speaker.key)).size === speakers.length, "Each speaker needs its own slot.");
 
+export const vocabularyNoteSchema = z.object({
+  term: z.string().trim().min(1, "Every word needs its text.").max(DRAFT_LIMITS.maxTermLength),
+  romanization: z.string().trim().max(DRAFT_LIMITS.maxTermLength),
+  meaning: z.string().trim().max(DRAFT_LIMITS.maxTermLength),
+});
+
+export const vocabularySchema = z.array(vocabularyNoteSchema).max(DRAFT_LIMITS.maxVocabulary, `Keep the word list to ${DRAFT_LIMITS.maxVocabulary} words.`);
+
 export const lessonScriptSchema = z
   .object({
     title: z.string().trim().min(1, "Give the lesson a title.").max(SCRIPT_LIMITS.maxTitleLength),
     language: z.enum(languageCodes),
     speakers: speakersSchema,
     lines: z.array(scriptLineSchema).min(1, "Add at least one line.").max(SCRIPT_LIMITS.maxLines),
+    level: z.string().trim().max(DRAFT_LIMITS.maxLevelLength).optional(),
+    summary: z.string().trim().max(DRAFT_LIMITS.maxSummaryLength).optional(),
+    vocabulary: vocabularySchema.optional(),
   })
   .refine((script) => script.lines.every((line) => script.speakers.some((speaker) => speaker.key === line.speaker)), {
     message: "Every line needs one of the listed speakers.",

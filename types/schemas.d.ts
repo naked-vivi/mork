@@ -10,3 +10,5 @@ type UserSettingsInput = import("zod").infer<typeof import("@/app/_lib/schemas/l
 type VoiceGroupsInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").voiceGroupsSchema>;
 type LessonSharingInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").lessonSharingSchema>;
 type FinishGenerationInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").finishGenerationSchema>;
+type DraftRequestInput = import("zod").infer<typeof import("@/app/_lib/schemas/drafting").draftRequestSchema>;
+type FillRequestInput = import("zod").infer<typeof import("@/app/_lib/schemas/drafting").fillRequestSchema>;
