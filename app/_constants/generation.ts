@@ -74,8 +74,11 @@ export const SPEECH_SPLIT = {
   minSpeechLoudness: 200,
   loudPercentile: 0.95,
   minGapMs: 50,
+  mergeBlipMs: 80,
   gapScoreCapMs: 600,
+  gapWeight: 2,
   distanceWeight: 1.5,
+  minLineFraction: 0.4,
   extraCharsPerLine: 4,
   edgePaddingMs: 40,
 } as const;
