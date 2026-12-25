@@ -171,3 +171,16 @@ type FeedbackStatus = "pending" | "published";
 type OwnFeedback = Omit<FeedbackInput, "consent"> & {
   readonly status: FeedbackStatus;
 };
+
+type ReviewItem = {
+  readonly id: string;
+  readonly quote: string;
+  readonly lang: string;
+  readonly rating: number | null;
+  readonly name: string;
+  readonly role: string;
+  readonly email: string | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly publishedAt: Date | null;
+};
