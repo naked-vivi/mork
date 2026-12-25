@@ -31,7 +31,7 @@ So I built a website she can open like any other page, and moved everything that
 5. **A landing page with motion:** a blur in headline, a rotating card wheel, a dithered trail that follows the mouse, a case study told in plain words, and testimonials that only ever come from real, published quotes.
 6. **Audio in one click, on the free Gemini tier:** Gemini can hold two voices in one request, so Mork voices each pair of speakers together and a two person dialogue costs a single request. The Worker finds the pauses in that audio, using each line's length to tell a break between lines from a pause inside one, cuts it back into lines, joins them with the pause the teacher picked, records where every line starts, and saves the WAV to R2. Parts that did not change are kept, so fixing one line only voices its pair again.
 7. **Drafting with Claude:** describe a scene, pick the level, the number of speakers, the length and the language for translations, and Claude writes the dialogue with how to say each line, what it means, a summary and a word list. For a dialogue the teacher wrote, Fill in what's missing adds only the romanization and translations that are empty. Replies come back as JSON that must match a schema, and each teacher gets 20 drafts a day.
-8. **Asking teachers for feedback:** once a teacher has made their first audio, the library asks how Mork is working for them, with a Not now that waits 30 days. Feedback has a star rating, a quote, the name and role to show and a consent box. It waits for review, can send the reviewer an email, and reaches the testimonials on the landing page only once it is approved; editing it sends it back for review.
+8. **Asking teachers for feedback:** once a teacher has made their first audio, the library asks how Mork is working for them, with a Not now that waits 30 days. Feedback has a star rating, a quote, the name and role to show and a consent box. It waits for review, can send the reviewer an email with a link, and reaches the testimonials on the landing page only once an admin publishes it on the review page; editing it sends it back for review.
 
 ## Architecture
 
@@ -116,6 +116,7 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 - A Feedback page with a star rating, a quote, the name and role to show and a consent box; edit or remove it any time
 - A request in the library after a teacher's first audio, which can wait 30 days
 - Nothing reaches the landing page until it is reviewed and published
+- A review page for admins with publish, unpublish and delete, and a count of what is waiting in the sidebar; make an account an admin by setting its `role` to `admin` in the `user` table
 
 **Students**
 - Share a lesson from the studio with one switch, then copy its link or open it; turn the switch off to close the link
