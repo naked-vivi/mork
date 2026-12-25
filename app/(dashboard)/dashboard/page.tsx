@@ -1,6 +1,7 @@
 import { TbPlus, TbWaveSine } from "react-icons/tb";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FeedbackRequestCard } from "@/app/_components/dashboard/feedback-request-card";
 import { LessonRow } from "@/app/_components/dashboard/lesson-row";
 import { LessonSearch } from "@/app/_components/dashboard/lesson-search";
 import { PageHeader } from "@/app/_components/dashboard/page-header";
@@ -8,6 +9,7 @@ import { EmptyState } from "@/app/_components/shared/empty-state";
 import { Button } from "@/app/_components/ui/button";
 import { SITE } from "@/app/_constants/site";
 import { pluralize } from "@/app/_lib/format";
+import { shouldAskForFeedback } from "@/app/_server/feedback";
 import { listLessons } from "@/app/_server/lessons";
 import { requireSession } from "@/app/_server/session";
 
@@ -17,7 +19,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/dashboar
   const session = await requireSession();
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
-  const lessons = await listLessons(session.user.id, query);
+  const [lessons, askForFeedback] = await Promise.all([listLessons(session.user.id, query), shouldAskForFeedback(session.user.id)]);
   return (
     <>
       <PageHeader
@@ -32,6 +34,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/dashboar
           </Button>
         }
       />
+      {askForFeedback ? <FeedbackRequestCard /> : null}
       <LessonSearch query={query} />
       {lessons.length > 0 ? (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-surface">
