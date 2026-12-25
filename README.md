@@ -1,6 +1,6 @@
 # Mork
 
-**Dialogue audio for language teachers · one teacher, a full cast.** Mork turns a written dialogue, with two speakers or a whole cast of up to eight, into one lesson audio file with a distinct voice for each speaker, and gives students a page where they can replay it with the script beside them.
+**Dialogue audio for language teachers · one teacher, a full cast.** Mork turns a written dialogue, with up to four speakers, into one lesson audio file with a distinct voice for each speaker, and gives students a page where they can replay it with the script beside them.
 
 **Live site:** [mork.vivianaein.dev](https://mork.vivianaein.dev). Create an account with your email to write a dialogue, or open the [demo lesson](https://mork.vivianaein.dev/s/demo) to see what students get.
 
@@ -25,11 +25,11 @@ Mork started with one teacher. She teaches Thai in Myanmar, and for every dialog
 So I built a website she can open like any other page, and moved everything that talks to AI to the server:
 
 1. **Working around the block:** the browser never calls Gemini or Claude. The app runs on a Cloudflare Worker pinned to Singapore, so a teacher in Myanmar gets AI voices with no VPN and nothing to install.
-2. **A studio for dialogues:** paste a conversation as `Name: line`, and Mork splits it into its speakers, up to eight. Each speaker gets a name, a voice and a note on how to deliver the lines, lines can be reordered, and the draft saves to your library.
+2. **A studio for dialogues:** paste a conversation as `Name: line`, and Mork splits it into its speakers, up to four. Each speaker gets a name, a voice and a note on how to deliver the lines, lines can be reordered, and the draft saves to your library.
 3. **A page for students:** a switch in the studio shares a lesson as a link students open with no account, with the script, how to say each line, what it means, a short word list and the audio. Turning the switch off closes the link, and shared lessons stay out of search engines. The [demo lesson](https://mork.vivianaein.dev/s/demo), a Thai conversation at a coffee shop, runs without a database.
 4. **Accounts done properly:** sign up with an email and a password, then confirm a 6 digit code sent by email. A forgotten password is reset the same way, with a code, a new password and a confirmation, and the messages never reveal which emails have an account.
 5. **A landing page with motion:** a blur in headline, a rotating card wheel, a dithered trail that follows the mouse, a case study told in plain words, and testimonials that only ever come from real, published quotes.
-6. **Audio in one click:** Gemini voices each line on its own, with the speaker's voice, a few lines at a time. The Worker joins the clips into one WAV file with the pause the teacher picked, records where every line starts, and saves it to R2. Lines that did not change are kept, so fixing one line only voices that line again.
+6. **Audio in one click, on the free Gemini tier:** Gemini can hold two voices in one request, so Mork voices each pair of speakers together and a two person dialogue costs a single request. The Worker finds the pauses in that audio, using each line's length to tell a break between lines from a pause inside one, cuts it back into lines, joins them with the pause the teacher picked, records where every line starts, and saves the WAV to R2. Parts that did not change are kept, so fixing one line only voices its pair again.
 7. **Next:** playing any single line on the student page, drafting scripts with Claude, and a way to ask teachers for feedback.
 
 ## Architecture
@@ -91,12 +91,12 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 ## Features
 
 **Writing a lesson**
-- A studio where you write or paste a dialogue line by line, with one speaker or up to eight
+- A studio where you write or paste a dialogue line by line, with one speaker or up to four
 - Paste text in the `Name: line` format and Mork splits it into its speakers, adding one for every new name
 - Add or remove speakers as the scene changes; a speaker can be removed once their lines are moved or deleted
 - A name, a voice and a delivery note for each speaker, like "friendly, slow and clear", with lines you can reorder or remove
 - A pause setting between lines, and a draft that saves to your library
-- Generate audio with progress line by line, then play or download the WAV; generating again only voices the lines you changed
+- Generate audio in one request for a one or two person dialogue, two for three or four, then play or download the WAV; generating again only voices the pair whose lines changed
 - Any language Gemini speech supports, with Thai and Burmese in mind
 
 **Your library**
