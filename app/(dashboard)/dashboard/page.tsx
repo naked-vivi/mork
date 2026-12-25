@@ -46,7 +46,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/dashboar
           description={
             query
               ? "Try a shorter search, or clear it to see every lesson."
-              : "Write or paste a dialogue with as many speakers as you need, choose a voice for each, and it will appear here."
+              : "Write or paste a dialogue with up to four speakers, choose a voice for each, and it will appear here."
           }
           action={
             <Button asChild variant="outline">

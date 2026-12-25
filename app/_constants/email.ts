@@ -37,7 +37,7 @@ export const WELCOME_EMAIL = {
   greeting: "Hi",
   body: [
     "Paste your first dialogue, give every speaker a voice, and Mork keeps the whole conversation in one lesson your class can replay.",
-    "Write it as Name: line, with as many speakers as the scene needs.",
+    "Write it as Name: line, with up to four speakers.",
   ],
   button: { label: "Write your first dialogue", path: "/studio/new" },
 } as const;

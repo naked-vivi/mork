@@ -41,7 +41,7 @@ export const STEPS = {
     {
       icon: TbWaveSine,
       title: "Give everyone a voice",
-      description: "Add as many speakers as the scene needs, pick one of 30 Gemini voices for each, and describe how they should sound.",
+      description: "Add up to four speakers, pick one of 30 Gemini voices for each, and describe how they should sound.",
     },
     {
       icon: TbShare,
@@ -59,7 +59,7 @@ export const FEATURES = {
     {
       number: "01",
       title: "Every speaker, one file",
-      description: "Whether it is two speakers or a cast of eight, each gets a distinct voice, and the conversation arrives as a single 24 kHz WAV.",
+      description: "Whether it is two speakers or four, each gets a distinct voice, and the conversation arrives as a single 24 kHz WAV.",
       art: "script",
     },
     {

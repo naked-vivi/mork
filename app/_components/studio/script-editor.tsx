@@ -135,7 +135,7 @@ export function ScriptEditor({ initialScript, initialAudio = NO_AUDIO, lessonId,
               <EmptyState
                 icon={TbMessagePlus}
                 title="No lines yet"
-                description="Add a line for each turn in the conversation, or paste a whole dialogue written as Name: text, with as many speakers as it needs."
+                description="Add a line for each turn in the conversation, or paste a whole dialogue written as Name: text, with up to four speakers."
               />
             </div>
           )}

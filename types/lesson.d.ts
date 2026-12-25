@@ -1,4 +1,4 @@
-type SpeakerKey = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
+type SpeakerKey = "A" | "B" | "C" | "D";
 
 type GenerationJobStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
 
