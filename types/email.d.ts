@@ -33,3 +33,12 @@ type EmailLayoutInput = {
   readonly notes: readonly string[];
   readonly logoUrl: string;
 };
+
+type FeedbackReviewRequest = {
+  readonly id: string;
+  readonly email: string;
+  readonly name: string;
+  readonly role: string;
+  readonly quote: string;
+  readonly rating: number;
+};

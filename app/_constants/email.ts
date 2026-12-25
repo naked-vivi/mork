@@ -53,3 +53,12 @@ export const PASSWORD_CHANGED_EMAIL = {
   warning: "If you did not change it, reset your password right away to lock the account again.",
   button: { label: "Reset my password", path: "/forgot-password" },
 } as const;
+
+export const FEEDBACK_REVIEW_EMAIL = {
+  subject: (name: string) => `New feedback from ${name} to review`,
+  heading: "New feedback to review",
+  from: (name: string, role: string, email: string) => `From ${name}, ${role} (${email}).`,
+  rating: (stars: number) => `Rating: ${stars} out of 5.`,
+  howToPublish: "To put it on the website, set publishedAt on its row in the testimonial table. Until then it stays hidden.",
+  rowId: (id: string) => `Row id: ${id}`,
+} as const;

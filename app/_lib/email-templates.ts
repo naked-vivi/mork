@@ -1,5 +1,5 @@
 import { AUTH } from "@/app/_constants/auth";
-import { EMAIL, OTP_EMAIL, PASSWORD_CHANGED_EMAIL, WELCOME_EMAIL } from "@/app/_constants/email";
+import { EMAIL, FEEDBACK_REVIEW_EMAIL, OTP_EMAIL, PASSWORD_CHANGED_EMAIL, WELCOME_EMAIL } from "@/app/_constants/email";
 import { SITE } from "@/app/_constants/site";
 
 const SECONDS_PER_MINUTE = 60;
@@ -84,5 +84,14 @@ export const passwordChangedEmail = ({ email, name }: EmailRecipient, baseUrl: s
     paragraphs: [greetingFor(PASSWORD_CHANGED_EMAIL.greeting, name), ...PASSWORD_CHANGED_EMAIL.body],
     button: { label: PASSWORD_CHANGED_EMAIL.button.label, href: `${baseUrl}${PASSWORD_CHANGED_EMAIL.button.path}` },
     notes: [PASSWORD_CHANGED_EMAIL.warning],
+    logoUrl: `${SITE.url}${EMAIL.logoPath}`,
+  });
+
+export const feedbackReviewEmail = (to: string, feedback: FeedbackReviewRequest): OutgoingEmail =>
+  render(to, {
+    subject: FEEDBACK_REVIEW_EMAIL.subject(feedback.name),
+    heading: FEEDBACK_REVIEW_EMAIL.heading,
+    paragraphs: [feedback.quote, FEEDBACK_REVIEW_EMAIL.from(feedback.name, feedback.role, feedback.email), FEEDBACK_REVIEW_EMAIL.rating(feedback.rating)],
+    notes: [FEEDBACK_REVIEW_EMAIL.howToPublish, FEEDBACK_REVIEW_EMAIL.rowId(feedback.id)],
     logoUrl: `${SITE.url}${EMAIL.logoPath}`,
   });

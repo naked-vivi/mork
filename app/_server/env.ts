@@ -39,6 +39,10 @@ const emailEnvSchema = z.object({
   EMAIL_FROM: z.string().min(3),
 });
 
+const feedbackEnvSchema = z.object({
+  FEEDBACK_REVIEW_EMAIL: z.email().optional().catch(undefined),
+});
+
 const quotaEnvSchema = z.object({
   DAILY_GENERATION_LIMIT: z.coerce.number().int().positive().default(DAILY_GENERATION_LIMIT),
 });
@@ -58,6 +62,7 @@ export const getClaudeEnv = () => readEnv(claudeEnvSchema, "Claude");
 export const getQuotaEnv = () => readEnv(quotaEnvSchema, "quota");
 export const getEmailEnv = () => readEnv(emailEnvSchema, "email");
 export const isEmailConfigured = () => emailEnvSchema.safeParse(process.env).success;
+export const getFeedbackReviewEmail = (): string | undefined => feedbackEnvSchema.parse(process.env).FEEDBACK_REVIEW_EMAIL;
 
 const configuredPair = (id?: string, secret?: string) => (id && secret ? { clientId: id, clientSecret: secret } : undefined);
 

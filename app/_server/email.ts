@@ -1,7 +1,7 @@
 import "server-only";
 import { EMAIL } from "@/app/_constants/email";
-import { otpEmail, passwordChangedEmail, welcomeEmail } from "@/app/_lib/email-templates";
-import { getAuthEnv, getEmailEnv, isEmailConfigured } from "@/app/_server/env";
+import { feedbackReviewEmail, otpEmail, passwordChangedEmail, welcomeEmail } from "@/app/_lib/email-templates";
+import { getAuthEnv, getEmailEnv, getFeedbackReviewEmail, isEmailConfigured } from "@/app/_server/env";
 
 const isLocalPreview = (): boolean => process.env.NODE_ENV === "development" && !isEmailConfigured();
 
@@ -38,3 +38,8 @@ export const sendOtpEmail = (request: OtpEmailRequest): Promise<void> => deliver
 export const sendWelcomeEmail = (recipient: EmailRecipient): Promise<void> => deliver(welcomeEmail(recipient, baseUrl()), "");
 
 export const sendPasswordChangedEmail = (recipient: EmailRecipient): Promise<void> => deliver(passwordChangedEmail(recipient, baseUrl()), "");
+
+export const sendFeedbackReviewEmail = async (feedback: FeedbackReviewRequest): Promise<void> => {
+  const reviewer = getFeedbackReviewEmail();
+  if (reviewer) await deliver(feedbackReviewEmail(reviewer, feedback), "");
+};
