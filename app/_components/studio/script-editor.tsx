@@ -1,18 +1,21 @@
 "use client";
 
-import { TbClipboardText, TbDeviceFloppy, TbLoader2, TbMessagePlus, TbUserPlus } from "react-icons/tb";
+import { TbClipboardText, TbDeviceFloppy, TbLoader2, TbMessagePlus, TbUserPlus, TbWand } from "react-icons/tb";
 import { useRouter } from "next/navigation";
 import { useReducer, useState, useTransition } from "react";
 import { EmptyState } from "@/app/_components/shared/empty-state";
 import { FormAlert } from "@/app/_components/shared/form-alert";
 import { LanguageSelect } from "@/app/_components/shared/language-select";
 import { AudioSettingsPanel } from "@/app/_components/studio/audio-settings-panel";
+import { DraftPanel } from "@/app/_components/studio/draft-panel";
+import { LessonNotesPanel } from "@/app/_components/studio/lesson-notes-panel";
 import { PasteDialoguePanel } from "@/app/_components/studio/paste-dialogue-panel";
 import { ScriptLineRow } from "@/app/_components/studio/script-line-row";
 import { SpeakerCard } from "@/app/_components/studio/speaker-card";
 import { Button } from "@/app/_components/ui/button";
 import { Field, FieldLabel } from "@/app/_components/ui/field";
 import { Input } from "@/app/_components/ui/input";
+import { DRAFT_COPY } from "@/app/_constants/drafting";
 import { SCRIPT_LIMITS, STUDIO_AUDIO } from "@/app/_constants/generation";
 import { defaultSpeakerName } from "@/app/_constants/voices";
 import { useAudioGeneration } from "@/app/_hooks/use-audio-generation";
@@ -25,18 +28,21 @@ import { notifySuccess } from "@/app/_lib/notify";
 const NO_AUDIO: LessonAudio = { audioUrl: null, durationSeconds: null };
 
 type ScriptEditorProps = {
-  initialScript?: Partial<LessonScript>;
+  initialScript?: Partial<LessonScript & LessonNotes>;
   initialAudio?: LessonAudio;
+  draftQuota: DraftQuota;
   lessonId?: string;
   slug?: string;
 };
 
-export function ScriptEditor({ initialScript, initialAudio = NO_AUDIO, lessonId, slug }: ScriptEditorProps) {
+export function ScriptEditor({ initialScript, initialAudio = NO_AUDIO, draftQuota, lessonId, slug }: ScriptEditorProps) {
   const router = useRouter();
   const [state, dispatch] = useReducer(scriptEditorReducer, initialScript, createEditorState);
   const [savedLessonId, setSavedLessonId] = useState(lessonId);
   const [audio, setAudio] = useState(initialAudio);
-  const [isPasting, setIsPasting] = useState(false);
+  const [panel, setPanel] = useState<"paste" | "draft" | null>(null);
+  const [quota, setQuota] = useState(draftQuota);
+  const togglePanel = (next: "paste" | "draft") => setPanel((open) => (open === next ? null : next));
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
   const { progress, isGenerating, generate } = useAudioGeneration();
@@ -109,12 +115,19 @@ export function ScriptEditor({ initialScript, initialAudio = NO_AUDIO, lessonId,
             <h2 id="script-title" className="text-sm font-medium">
               Script <span className="font-mono text-xs text-muted-foreground">{pluralize(state.lines.length, "line")}</span>
             </h2>
-            <Button type="button" variant="ghost" size="sm" aria-expanded={isPasting} onClick={() => setIsPasting((open) => !open)}>
-              <TbClipboardText data-icon="inline-start" />
-              Paste dialogue
-            </Button>
+            <div className="flex flex-wrap gap-1">
+              <Button type="button" variant="ghost" size="sm" aria-expanded={panel === "draft"} onClick={() => togglePanel("draft")}>
+                <TbWand data-icon="inline-start" />
+                {DRAFT_COPY.open}
+              </Button>
+              <Button type="button" variant="ghost" size="sm" aria-expanded={panel === "paste"} onClick={() => togglePanel("paste")}>
+                <TbClipboardText data-icon="inline-start" />
+                Paste dialogue
+              </Button>
+            </div>
           </header>
-          {isPasting ? <PasteDialoguePanel dispatch={dispatch} onDone={() => setIsPasting(false)} /> : null}
+          {panel === "paste" ? <PasteDialoguePanel dispatch={dispatch} onDone={() => setPanel(null)} /> : null}
+          {panel === "draft" ? <DraftPanel state={state} quota={quota} dispatch={dispatch} onQuota={setQuota} onDone={() => setPanel(null)} /> : null}
           {state.lines.length > 0 ? (
             <ol className="divide-y">
               {state.lines.map((line, index) => (
@@ -147,6 +160,7 @@ export function ScriptEditor({ initialScript, initialAudio = NO_AUDIO, lessonId,
             ))}
           </footer>
         </section>
+        <LessonNotesPanel state={state} dispatch={dispatch} />
       </div>
       <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
         {state.speakers.map((speaker) => (

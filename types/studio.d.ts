@@ -5,6 +5,9 @@ type ScriptEditorState = {
   readonly lines: readonly ScriptLine[];
   readonly model: GeminiTtsModel;
   readonly pauseMs: number;
+  readonly level: string;
+  readonly summary: string;
+  readonly vocabulary: readonly VocabularyNote[];
 };
 
 type ScriptEditorAction =
@@ -19,4 +22,11 @@ type ScriptEditorAction =
   | { type: "moveLine"; id: string; offset: -1 | 1 }
   | { type: "replaceScript"; lines: readonly ScriptLine[]; speakerNames: readonly string[] }
   | { type: "setModel"; model: GeminiTtsModel }
-  | { type: "setPause"; pauseMs: number };
+  | { type: "setPause"; pauseMs: number }
+  | { type: "applyDraft"; draft: LessonDraft; lineIds: readonly string[] }
+  | { type: "applyLineNotes"; fill: LineNotesFill }
+  | { type: "setLevel"; level: string }
+  | { type: "setSummary"; summary: string }
+  | { type: "addWord" }
+  | { type: "updateWord"; index: number; patch: Partial<VocabularyNote> }
+  | { type: "removeWord"; index: number };

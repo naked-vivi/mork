@@ -46,7 +46,8 @@ export const listLessons = async (userId: string, query: string): Promise<readon
   }));
 };
 
-type OwnedLesson = LessonScript & {
+type OwnedLesson = LessonScript &
+  LessonNotes & {
   readonly id: string;
   readonly slug: string;
   readonly isPublic: boolean;
@@ -69,6 +70,8 @@ export const getOwnedLesson = async (userId: string, lessonId: string): Promise<
       language: lesson.language,
       audioKey: lesson.audioKey,
       durationSeconds: lesson.durationSeconds,
+      level: lesson.level ?? "",
+      summary: lesson.summary ?? "",
       ...stored.data,
     },
   };
@@ -115,7 +118,15 @@ export const saveLessonDraft = async (userId: string, input: LessonScriptInput, 
   const parsed = lessonScriptSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: { code: "BAD_INPUT", message: parsed.error.issues[0]?.message ?? "Check the script." } };
   const db = getDb();
-  const data = { title: parsed.data.title, language: parsed.data.language, speakers: parsed.data.speakers, lines: parsed.data.lines };
+  const data = {
+    title: parsed.data.title,
+    language: parsed.data.language,
+    speakers: parsed.data.speakers,
+    lines: parsed.data.lines,
+    level: parsed.data.level || null,
+    summary: parsed.data.summary || null,
+    vocabulary: parsed.data.vocabulary ?? [],
+  };
   if (lessonId) {
     const { count } = await db.lesson.updateMany({ where: { id: lessonId, userId }, data });
     return count === 1 ? { ok: true, data: { id: lessonId } } : notFound;
