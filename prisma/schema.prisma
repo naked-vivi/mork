@@ -24,6 +24,7 @@ model User {
   voices         Voice[]
   voiceSets      VoiceSet[]
   draftRequests  DraftRequest[]
+  testimonial    Testimonial?
   settings       UserSettings?
 
   @@unique([email])
@@ -169,14 +170,17 @@ model UserSettings {
   userId           String   @id
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   defaultLanguage  String   @default("th")
-  showRomanization Boolean  @default(true)
-  updatedAt        DateTime @updatedAt
+  showRomanization          Boolean   @default(true)
+  feedbackPromptDismissedAt DateTime?
+  updatedAt                 DateTime  @updatedAt
 
   @@map("user_settings")
 }
 
 model Testimonial {
   id          String    @id @default(cuid())
+  userId      String?   @unique
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name        String
   role        String
   quote       String
@@ -184,6 +188,7 @@ model Testimonial {
   rating      Int?
   publishedAt DateTime?
   createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
 
   @@index([publishedAt])
   @@map("testimonial")
