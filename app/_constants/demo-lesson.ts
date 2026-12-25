@@ -8,6 +8,7 @@ export const DEMO_LESSON: PublicLesson = {
   summary: "Ordering an iced coffee, asking for less sugar, and paying. Ploy works at the counter and Tawan is the customer.",
   audioUrl: null,
   durationSeconds: null,
+  lineTimings: [],
   speakers: [
     { key: "A", name: "Ploy", voice: "Kore", style: "friendly barista, slow and clear" },
     { key: "B", name: "Tawan", voice: "Puck", style: "relaxed customer, slow and clear" },

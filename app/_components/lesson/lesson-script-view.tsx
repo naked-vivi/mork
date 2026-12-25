@@ -8,9 +8,13 @@ import { speakerNameOf } from "@/app/_lib/labels";
 
 type LessonScriptViewProps = {
   lesson: Pick<PublicLesson, "lines" | "speakers" | "language">;
+  playableLineIds?: ReadonlySet<string>;
+  activeLineId?: string | null;
+  playingLineId?: string | null;
+  onPlayLine?: (lineId: string) => void;
 };
 
-export function LessonScriptView({ lesson }: LessonScriptViewProps) {
+export function LessonScriptView({ lesson, playableLineIds, activeLineId = null, playingLineId = null, onPlayLine }: LessonScriptViewProps) {
   const [showRomanization, setShowRomanization] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
   return (
@@ -35,10 +39,14 @@ export function LessonScriptView({ lesson }: LessonScriptViewProps) {
         </div>
       </div>
       <ol className="divide-y overflow-hidden rounded-2xl border bg-surface">
-        {lesson.lines.map((line) => (
+        {lesson.lines.map((line, index) => (
           <ScriptLineItem
             key={line.id}
             line={line}
+            lineNumber={index + 1}
+            isActive={activeLineId === line.id}
+            isPlaying={playingLineId === line.id}
+            onPlay={onPlayLine && playableLineIds?.has(line.id) ? () => onPlayLine(line.id) : undefined}
             speakerName={speakerNameOf(lesson.speakers, line.speaker)}
             language={lesson.language}
             showRomanization={showRomanization}

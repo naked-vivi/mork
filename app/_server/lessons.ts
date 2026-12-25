@@ -103,6 +103,7 @@ export const getPublicLesson = async (slug: string): Promise<PublicLesson | null
     summary: lesson.summary ?? "",
     audioUrl: lesson.audioKey ? audioUrlFor(lesson.audioKey) : null,
     durationSeconds: lesson.durationSeconds,
+    lineTimings: lineTimingsSchema.safeParse(lesson.lineTimings).data ?? [],
     ...stored.data,
   };
 };

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LessonAudioPanel } from "@/app/_components/lesson/lesson-audio-panel";
-import { LessonScriptView } from "@/app/_components/lesson/lesson-script-view";
+import { LessonPlayback } from "@/app/_components/lesson/lesson-playback";
 import { VocabularyList } from "@/app/_components/lesson/vocabulary-list";
 import { DotSeparated } from "@/app/_components/shared/dot-separated";
 import { DotText } from "@/app/_components/shared/dot-text";
@@ -51,8 +50,7 @@ export default async function PublicLessonPage({ params }: PageProps<"/s/[slug]"
           ))}
         </ul>
       </header>
-      <LessonAudioPanel lesson={lesson} />
-      <LessonScriptView lesson={lesson} />
+      <LessonPlayback lesson={lesson} />
       <VocabularyList vocabulary={lesson.vocabulary} language={lesson.language} />
     </>
   );

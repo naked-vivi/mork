@@ -37,6 +37,7 @@ type PublicLesson = LessonScript & {
   readonly summary: string;
   readonly audioUrl: string | null;
   readonly durationSeconds: number | null;
+  readonly lineTimings: readonly LineTiming[];
   readonly vocabulary: readonly VocabularyNote[];
 };
 
