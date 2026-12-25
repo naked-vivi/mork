@@ -86,24 +86,29 @@ type LessonAudio = {
   readonly durationSeconds: number | null;
 };
 
-type SpeechRequest = {
-  readonly model: GeminiTtsModel;
-  readonly language: string;
+type SpeechVoice = {
+  readonly label: string;
   readonly voice: string;
+};
+
+type SpeechTurn = {
+  readonly lineId: string;
+  readonly speaker: string;
   readonly style: string;
   readonly text: string;
 };
 
-type LineSpeechRequest = {
-  readonly lineId: string;
-  readonly lineNumber: number;
-  readonly speech: SpeechRequest;
+type SpeechGroup = {
+  readonly model: GeminiTtsModel;
+  readonly language: string;
+  readonly voices: readonly SpeechVoice[];
+  readonly turns: readonly SpeechTurn[];
 };
 
 type GenerationPlan = {
   readonly jobId: string;
   readonly total: number;
-  readonly pendingLineIds: readonly string[];
+  readonly pendingGroupIds: readonly string[];
 };
 
 type GeneratedAudio = {

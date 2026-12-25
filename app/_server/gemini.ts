@@ -25,13 +25,27 @@ const decodeBase64 = (data: string): Uint8Array => {
   return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
 };
 
-const requestSpeech = async (client: GoogleGenAI, speech: SpeechRequest): Promise<Uint8Array> => {
+const isPair = (group: SpeechGroup): boolean => group.voices.length > 1;
+
+const speechConfigFor = (group: SpeechGroup) =>
+  isPair(group)
+    ? { speakers: group.voices.map((voice) => ({ speaker: voice.label, voice: voice.voice, language: group.language })) }
+    : group.voices.map((voice) => ({ voice: voice.voice, language: group.language }));
+
+const turnsFor = (group: SpeechGroup) =>
+  group.turns.map((turn) => ({
+    type: "text" as const,
+    text: turn.text,
+    annotations: [{ type: "speech_metadata" as const, style: turn.style, ...(isPair(group) ? { speaker: turn.speaker } : {}) }],
+  }));
+
+const requestSpeech = async (client: GoogleGenAI, group: SpeechGroup): Promise<Uint8Array> => {
   const interaction = await client.interactions.create(
     {
-      model: speech.model,
-      input: [{ type: "user_input", content: [{ type: "text", text: speech.text, annotations: [{ type: "speech_metadata", style: speech.style }] }] }],
+      model: group.model,
+      input: [{ type: "user_input", content: turnsFor(group) }],
       response_format: { type: "audio", mime_type: TTS_OUTPUT_MIME_TYPE, sample_rate: AUDIO_FORMAT.sampleRate },
-      generation_config: { speech_config: [{ voice: speech.voice, language: speech.language }] },
+      generation_config: { speech_config: speechConfigFor(group) },
       store: false,
     },
     { timeout: TTS_REQUEST_TIMEOUT_MS, maxRetries: 0 },
@@ -42,24 +56,24 @@ const requestSpeech = async (client: GoogleGenAI, speech: SpeechRequest): Promis
   return extractPcm(decodeBase64(audio.data));
 };
 
-const attemptSpeech = async (client: GoogleGenAI, speech: SpeechRequest, attempt: number): Promise<Uint8Array> => {
+const attemptSpeech = async (client: GoogleGenAI, group: SpeechGroup, attempt: number): Promise<Uint8Array> => {
   try {
-    return await requestSpeech(client, speech);
+    return await requestSpeech(client, group);
   } catch (error) {
     if (attempt + 1 >= TTS_RETRY.attempts || !isRetryable(error)) throw error;
     await wait(backoffMs(attempt));
-    return attemptSpeech(client, speech, attempt + 1);
+    return attemptSpeech(client, group, attempt + 1);
   }
 };
 
-export const synthesizeSpeech = async (speech: SpeechRequest): Promise<Result<Uint8Array>> => {
+export const synthesizeSpeech = async (group: SpeechGroup): Promise<Result<Uint8Array>> => {
   const client = createClient();
   try {
-    const pcm = await attemptSpeech(client, speech, 0);
+    const pcm = await attemptSpeech(client, group, 0);
     return pcm.byteLength > 0 ? { ok: true, data: pcm } : { ok: false, error: { code: "UPSTREAM_ERROR", message: "Gemini returned empty audio." } };
   } catch (error) {
     const status = statusOf(error);
     console.error("Gemini speech failed", status, error instanceof Error ? error.message : error);
-    return { ok: false, error: { code: status === RATE_LIMITED ? "QUOTA_EXCEEDED" : "UPSTREAM_ERROR", message: "Gemini could not voice this line." } };
+    return { ok: false, error: { code: status === RATE_LIMITED ? "QUOTA_EXCEEDED" : "UPSTREAM_ERROR", message: "Gemini could not voice this dialogue." } };
   }
 };

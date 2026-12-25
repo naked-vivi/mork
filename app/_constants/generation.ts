@@ -60,9 +60,13 @@ export const GEMINI_API_VERSION = "v1beta";
 
 export const TTS_OUTPUT_MIME_TYPE = "audio/l16";
 
-export const TTS_LINES_PER_BATCH = 3;
+export const TTS_VOICES_PER_REQUEST = 2;
 
-export const TTS_REQUEST_TIMEOUT_MS = 60_000;
+export const TTS_MAX_LINES_PER_REQUEST = 30;
+
+export const TTS_REQUESTS_PER_BATCH = 2;
+
+export const TTS_REQUEST_TIMEOUT_MS = 180_000;
 
 export const SPEECH_SPLIT = {
   frameMs: 10,
@@ -91,11 +95,11 @@ export const GENERATION_ERRORS = {
   expired: "This generation took too long and stopped. Start it again.",
   modelLanguage: "Flash-Lite cannot speak Thai or Burmese. Switch the model to Flash.",
   replaced: "Replaced by a newer generation.",
-  unvoicedLines: "Some lines are not voiced yet. Generate again to finish them.",
-  gemini: (lineNumber: number) => `Gemini could not voice line ${lineNumber}. Try again in a minute.`,
-  geminiLimit: "Gemini's usage limit for Mork is used up for now. Lines already voiced are kept. Try again later.",
+  unvoicedLines: "Some parts are not voiced yet. Generate again to finish them.",
+  gemini: "Gemini could not voice this dialogue. Try again in a minute.",
+  geminiLimit: "Gemini's usage limit for Mork is used up for now. Parts already voiced are kept. Try again later.",
   storage: "Could not save the audio. Try again.",
-  connection: "Lost the connection while generating. Lines already voiced are kept, so generating again picks up where it stopped.",
+  connection: "Lost the connection while generating. Parts already voiced are kept, so generating again picks up where it stopped.",
 } as const;
 
 export const STUDIO_AUDIO = {
@@ -103,9 +107,10 @@ export const STUDIO_AUDIO = {
   generate: "Generate audio",
   regenerate: "Generate again",
   saving: "Saving the script",
-  voicing: (done: number, total: number) => `Voicing lines ${done} of ${total}`,
+  voicing: "Voicing the dialogue",
+  voicingChanged: "Voicing what changed",
   joining: "Joining the lines",
-  note: "Uses one of today's generations. Lines you have not changed since the last audio are reused.",
+  note: "Uses one of today's generations. Each pair of speakers is voiced together, and parts you have not changed are reused.",
   latest: "Latest audio",
   player: "Play the generated lesson audio",
   done: "Audio is ready.",

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GENERATION_JOB_STATUSES, PAUSE_MS, SCRIPT_LIMITS, TTS_LINES_PER_BATCH, TTS_MODELS } from "@/app/_constants/generation";
+import { GENERATION_JOB_STATUSES, PAUSE_MS, SCRIPT_LIMITS, TTS_MODELS, TTS_REQUESTS_PER_BATCH } from "@/app/_constants/generation";
 import { LESSON_LANGUAGES } from "@/app/_constants/languages";
 import { GEMINI_VOICES, SPEAKER_KEYS } from "@/app/_constants/voices";
 
@@ -59,9 +59,9 @@ export const generationRequestSchema = z.object({
   pauseMs: pauseMsSchema,
 });
 
-export const voiceLinesSchema = z.object({
+export const voiceGroupsSchema = z.object({
   jobId: z.string().min(1),
-  lineIds: z.array(z.string().min(1)).min(1).max(TTS_LINES_PER_BATCH),
+  groupIds: z.array(z.string().min(1)).min(1).max(TTS_REQUESTS_PER_BATCH),
 });
 
 export const finishGenerationSchema = z.object({

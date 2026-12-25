@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { GENERATION_ERRORS, TTS_LINES_PER_BATCH } from "@/app/_constants/generation";
+import { GENERATION_ERRORS, TTS_REQUESTS_PER_BATCH } from "@/app/_constants/generation";
 import { chunk } from "@/app/_lib/array";
-import { finishGenerationAction, startGenerationAction, voiceLinesAction } from "@/app/_server/actions/generation-actions";
+import { finishGenerationAction, startGenerationAction, voiceGroupsAction } from "@/app/_server/actions/generation-actions";
 
 const IDLE: AudioGenerationProgress = { phase: "idle", done: 0, total: 0 };
 
@@ -16,18 +16,18 @@ type GenerateOptions = {
 export const useAudioGeneration = () => {
   const [progress, setProgress] = useState<AudioGenerationProgress>(IDLE);
 
-  const voiceAll = async (jobId: string, pendingLineIds: readonly string[], total: number): Promise<Result<number>> =>
-    chunk(pendingLineIds, TTS_LINES_PER_BATCH).reduce<Promise<Result<number>>>(
-      async (previous, lineIds) => {
+  const voiceAll = async (jobId: string, pendingGroupIds: readonly string[], total: number): Promise<Result<number>> =>
+    chunk(pendingGroupIds, TTS_REQUESTS_PER_BATCH).reduce<Promise<Result<number>>>(
+      async (previous, groupIds) => {
         const sofar = await previous;
         if (!sofar.ok) return sofar;
-        const step = await voiceLinesAction({ jobId, lineIds });
+        const step = await voiceGroupsAction({ jobId, groupIds });
         if (!step.ok) return step;
-        const done = sofar.data + lineIds.length;
+        const done = sofar.data + groupIds.length;
         setProgress({ phase: "voicing", done, total });
         return { ok: true, data: done };
       },
-      Promise.resolve({ ok: true, data: total - pendingLineIds.length }),
+      Promise.resolve({ ok: true, data: total - pendingGroupIds.length }),
     );
 
   const run = async ({ save, model, pauseMs }: GenerateOptions): Promise<Result<GeneratedAudio & { lessonId: string }> | null> => {
@@ -36,9 +36,9 @@ export const useAudioGeneration = () => {
     if (!lessonId) return null;
     const plan = await startGenerationAction({ lessonId, model, pauseMs });
     if (!plan.ok) return plan;
-    const { jobId, pendingLineIds, total } = plan.data;
-    setProgress({ phase: "voicing", done: total - pendingLineIds.length, total });
-    const voiced = await voiceAll(jobId, pendingLineIds, total);
+    const { jobId, pendingGroupIds, total } = plan.data;
+    setProgress({ phase: "voicing", done: total - pendingGroupIds.length, total });
+    const voiced = await voiceAll(jobId, pendingGroupIds, total);
     if (!voiced.ok) return voiced;
     setProgress({ phase: "joining", done: total, total });
     const audio = await finishGenerationAction({ jobId, pauseMs });

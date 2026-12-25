@@ -7,6 +7,6 @@ type ChangePasswordInput = import("zod").infer<typeof import("@/app/_lib/schemas
 type LessonScriptInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").lessonScriptSchema>;
 type GenerationRequestInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").generationRequestSchema>;
 type UserSettingsInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").userSettingsSchema>;
-type VoiceLinesInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").voiceLinesSchema>;
+type VoiceGroupsInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").voiceGroupsSchema>;
 type LessonSharingInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").lessonSharingSchema>;
 type FinishGenerationInput = import("zod").infer<typeof import("@/app/_lib/schemas/lesson").finishGenerationSchema>;

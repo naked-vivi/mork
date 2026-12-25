@@ -1,6 +1,14 @@
-import { DEFAULT_GLOBAL_STYLE, LANGUAGES_NEEDING_FLASH, STUDIO_AUDIO, TTS_MODELS } from "@/app/_constants/generation";
+import {
+  DEFAULT_GLOBAL_STYLE,
+  LANGUAGES_NEEDING_FLASH,
+  STUDIO_AUDIO,
+  TTS_MAX_LINES_PER_REQUEST,
+  TTS_MODELS,
+  TTS_VOICES_PER_REQUEST,
+} from "@/app/_constants/generation";
 import { MS_PER_SECOND } from "@/app/_constants/time";
 import { GEMINI_VOICES } from "@/app/_constants/voices";
+import { chunk } from "@/app/_lib/array";
 import { pcmDurationSeconds } from "@/app/_lib/wav";
 
 const needsFlash = (language: string): boolean => (LANGUAGES_NEEDING_FLASH as readonly string[]).includes(language);
@@ -11,27 +19,25 @@ export const modelSupportsLanguage = (model: GeminiTtsModel, language: string): 
 export const speechStyle = (speakerStyle: string | undefined): string =>
   [DEFAULT_GLOBAL_STYLE, speakerStyle?.trim()].filter(Boolean).join(", ");
 
-export const lineSpeechRequests = (
-  script: Pick<LessonScript, "language" | "speakers" | "lines">,
-  model: GeminiTtsModel,
-): readonly LineSpeechRequest[] =>
-  script.lines.map((line, index) => {
-    const speaker = script.speakers.find((candidate) => candidate.key === line.speaker);
-    return {
-      lineId: line.id,
-      lineNumber: index + 1,
-      speech: {
-        model,
-        language: script.language,
-        voice: speaker?.voice ?? GEMINI_VOICES[0].name,
-        style: speechStyle(speaker?.style),
-        text: line.text,
-      },
-    };
+export const speechGroups = (script: Pick<LessonScript, "language" | "speakers" | "lines">, model: GeminiTtsModel): readonly SpeechGroup[] => {
+  const speaking = script.speakers.filter((speaker) => script.lines.some((line) => line.speaker === speaker.key));
+  return chunk(speaking, TTS_VOICES_PER_REQUEST).flatMap((pair) => {
+    const turns = script.lines.flatMap((line) => {
+      const speaker = pair.find((candidate) => candidate.key === line.speaker);
+      return speaker ? [{ lineId: line.id, speaker: speaker.key, style: speechStyle(speaker.style), text: line.text }] : [];
+    });
+    const voices = pair.map((speaker) => ({ label: speaker.key, voice: speaker.voice || GEMINI_VOICES[0].name }));
+    return chunk(turns, TTS_MAX_LINES_PER_REQUEST).map((part) => ({ model, language: script.language, voices, turns: part }));
   });
+};
 
-export const speechFingerprintSource = (speech: SpeechRequest): string =>
-  JSON.stringify([speech.model, speech.language, speech.voice, speech.style, speech.text]);
+export const speechFingerprintSource = (group: SpeechGroup): string =>
+  JSON.stringify([
+    group.model,
+    group.language,
+    group.voices.map((voice) => [voice.label, voice.voice]),
+    group.turns.map((turn) => [turn.speaker, turn.style, turn.text]),
+  ]);
 
 export const lineTimings = (lineIds: readonly string[], byteLengths: readonly number[], pauseMs: number): readonly LineTiming[] =>
   lineIds.reduce<{ readonly cursorMs: number; readonly timings: readonly LineTiming[] }>(
@@ -43,12 +49,15 @@ export const lineTimings = (lineIds: readonly string[], byteLengths: readonly nu
     { cursorMs: 0, timings: [] },
   ).timings;
 
-export const generationProgressLabel = (progress: AudioGenerationProgress): string =>
-  progress.phase === "saving"
-    ? STUDIO_AUDIO.saving
-    : progress.phase === "joining"
-      ? STUDIO_AUDIO.joining
-      : STUDIO_AUDIO.voicing(progress.done, progress.total);
+export const generationProgressLabel = (progress: AudioGenerationProgress): string => {
+  if (progress.phase === "saving") return STUDIO_AUDIO.saving;
+  if (progress.phase === "joining") return STUDIO_AUDIO.joining;
+  return progress.done > 0 ? STUDIO_AUDIO.voicingChanged : STUDIO_AUDIO.voicing;
+};
 
-export const generationPercent = (progress: AudioGenerationProgress): number =>
-  progress.phase === "joining" ? 100 : progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100);
+export const generationPercent = (progress: AudioGenerationProgress): number => {
+  const steps = progress.total + 1;
+  if (progress.phase === "joining") return Math.round(((progress.total + 0.5) / steps) * 100);
+  if (progress.phase === "voicing") return Math.round(((progress.done + 0.5) / steps) * 100);
+  return 0;
+};
