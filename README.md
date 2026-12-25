@@ -31,7 +31,7 @@ So I built a website she can open like any other page, and moved everything that
 5. **A landing page with motion:** a blur in headline, a rotating card wheel, a dithered trail that follows the mouse, a case study told in plain words, and testimonials that only ever come from real, published quotes.
 6. **Audio in one click, on the free Gemini tier:** Gemini can hold two voices in one request, so Mork voices each pair of speakers together and a two person dialogue costs a single request. The Worker finds the pauses in that audio, using each line's length to tell a break between lines from a pause inside one, cuts it back into lines, joins them with the pause the teacher picked, records where every line starts, and saves the WAV to R2. Parts that did not change are kept, so fixing one line only voices its pair again.
 7. **Drafting with Claude:** describe a scene, pick the level, the number of speakers, the length and the language for translations, and Claude writes the dialogue with how to say each line, what it means, a summary and a word list. For a dialogue the teacher wrote, Fill in what's missing adds only the romanization and translations that are empty. Replies come back as JSON that must match a schema, and each teacher gets 20 drafts a day.
-8. **Next:** a way to ask teachers for feedback.
+8. **Asking teachers for feedback:** once a teacher has made their first audio, the library asks how Mork is working for them, with a Not now that waits 30 days. Feedback has a star rating, a quote, the name and role to show and a consent box. It waits for review, can send the reviewer an email, and reaches the testimonials on the landing page only once it is approved; editing it sends it back for review.
 
 ## Architecture
 
@@ -111,6 +111,11 @@ The drawing comes from [`docs/mork-architecture.excalidraw`](docs/mork-architect
 - A grid of prebuilt voices to choose from for each speaker
 - A recorder to try a voice sample in the browser, with a consent switch for how it may be used; saving samples is not connected yet
 - Lesson defaults such as the language and showing how to say each line, plus light, dark and system themes
+
+**Feedback**
+- A Feedback page with a star rating, a quote, the name and role to show and a consent box; edit or remove it any time
+- A request in the library after a teacher's first audio, which can wait 30 days
+- Nothing reaches the landing page until it is reviewed and published
 
 **Students**
 - Share a lesson from the studio with one switch, then copy its link or open it; turn the switch off to close the link
@@ -221,6 +226,7 @@ bun run dev
 | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | Optional, turn on Facebook sign in |
 | `RESEND_API_KEY` | A Resend key with sending access, for code emails |
 | `EMAIL_FROM` | The sender, for example `Mork <no-reply@vivianaein.dev>` |
+| `FEEDBACK_REVIEW_EMAIL` | Optional: where new feedback is sent for review |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Cloudflare R2 credentials |
 | `R2_BUCKET`, `R2_PUBLIC_BASE_URL` | The bucket name and its public address for playback |
 | `GEMINI_API_KEY` | Gemini key for speech, used only on the server |
